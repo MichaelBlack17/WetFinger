@@ -5,7 +5,7 @@ import {GridComponent} from 'echarts/components'
 import {SVGRenderer} from 'echarts/renderers'
 import {convert,type Unit,colors,names,type Hour} from './forecast.ts'
 use([LineChart,ScatterChart,GridComponent,SVGRenderer])
-export function Chart({hours,index,onChange,field,label,scale}:{scale:Unit,hours:Hour[],index:number,onChange:(i:number)=>void,field:'wind'|'temp',label:string}){
+export function Chart({hours,index,onChange,field,label,scale,visible}:{visible:number[],scale:Unit,hours:Hour[],index:number,onChange:(i:number)=>void,field:'wind'|'temp',label:string}){
   const el=useRef<HTMLDivElement>(null)
   const chart=useRef<ECharts|null>(null)
   useEffect(()=>{
@@ -20,20 +20,20 @@ export function Chart({hours,index,onChange,field,label,scale}:{scale:Unit,hours
       xAxis:{type:'category',boundaryGap:false,data:hours.map(h=>h.label.slice(0,2)),
         axisTick:{show:false},axisLine:{show:false},axisLabel:{color:'#cfdeeb',interval:2}},
       yAxis:{type:'value',scale:true,splitNumber:4,axisLabel:{color:'#cfdeeb',fontSize:11},splitLine:{lineStyle:{color:'#304b60'}}},
-      series:names.map((name,i)=>({name,type:'line',silent:true,showSymbol:false,connectNulls:false,
+      series:visible.map(i=>({name:names[i],type:'line',silent:true,showSymbol:false,connectNulls:false,
         data:hours.map(h=>field==='wind'?convert(h.wind[i],scale):h.temp[i]),lineStyle:{width:2.6,color:colors[i]}}))
-    })
-  },[hours,field,scale])
+    },{notMerge:true})
+  },[hours,field,scale,visible])
   useEffect(()=>{
     chart.current?.setOption({series:[
-      ...names.map(name=>({name})),
-      ...names.map((name,i)=>({
-        type:'scatter',name:name+'@',silent:true,symbolSize:9,z:5,
+      ...visible.map(i=>({name:names[i]})),
+      ...visible.map(i=>({
+        type:'scatter',name:names[i]+'@',silent:true,symbolSize:9,z:5,
         itemStyle:{color:colors[i],opacity:1,borderWidth:1,borderColor:'#fff'},
         data:hours[index][field][i]===null?[]:[[index,field==='wind'?convert(hours[index].wind[i],scale):hours[index].temp[i]]]
       }))
     ]})
-  },[hours,field,index,scale])
+  },[hours,field,index,scale,visible])
   const move=(e:React.PointerEvent<HTMLDivElement>)=>{
     const rect=e.currentTarget.getBoundingClientRect()
     const pos=(e.clientX-rect.x-32)/(rect.width-48)

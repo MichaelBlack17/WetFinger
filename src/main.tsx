@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,lazy,Suspense} from 'react'
 import {SpotFinder} from './SpotFinder.tsx'
 import {createRoot} from 'react-dom/client'
-import {Settings,Star,ChevronLeft,ChevronRight,ChevronDown,MapPin,Maximize2,Minimize2,RefreshCw,X,Info} from 'lucide-react'
+import {Check,Settings,Star,ChevronLeft,ChevronRight,ChevronDown,MapPin,Maximize2,Minimize2,RefreshCw,X,Info} from 'lucide-react'
 import {language} from './api.ts'
 import {convert,type Unit,clock,colors,finite,names,spread,type Hour,type Spot,type Val} from './forecast.ts'
 import {local,save,read,write,useForecast} from './storage.ts'
@@ -34,6 +34,20 @@ function App(){
  const [table,tab]=useState(local('view')==='table')
  const [big,expand]=useState(false)
  const [focus,highlight]=useState(-1)
+ const [visible,setVisible]=useState(()=>{
+   const stored=local('models')?.split(',')
+   const all=names.map((_,i)=>i)
+   const enabled=all.filter(i=>stored?.includes(names[i]))
+   return enabled.length?enabled:all
+ })
+ function toggleModel(i:number){
+   const next=visible.includes(i)?visible.filter(x=>x!==i):[...visible,i].sort((a,b)=>a-b)
+   if(!next.length)return
+   highlight(-1)
+   setVisible(next)
+   save('models',next.map(x=>names[x]).join(','))
+ }
+ const selected=(values:Val[])=>visible.map(i=>values[i])
  const [time,select]=useState(()=>Date.now()/1000)
  const mapButton=useRef<HTMLButtonElement>(null)
  const state=useForecast(spot,()=>failed(true))
@@ -73,7 +87,7 @@ function App(){
  const agree=tr('Согласованность','Agreement')
  const gap=tr('Разброс','Spread')
  const isFav=favorites.some(s=>spot&&coords(s)===coords(spot))
- const score=hour&&spread(hour.wind)
+ const score=hour&&spread(selected(hour.wind))
  function diff(v:Val){
    if(v===null)return tr('Мало данных','Insufficient data')
    const speed=val(convert(v,scale))
@@ -107,11 +121,11 @@ function App(){
  const valid=finite(draft.lat)&&finite(draft.lon)&&Math.abs(draft.lat)<=90&&Math.abs(draft.lon)<=180
  const dayLabel=hour&&(hour.date===today?tr('Сегодня','Today'):new Intl.DateTimeFormat(lang,{timeZone:data?.zone,day:'numeric',month:'short',weekday:'short'}).format(hour.ts*1000))
  function legend(field:'wind'|'temp'){
-   return <div className="legend">{names.map((name,i)=><span key={name}><b style={{color:colors[i]}}>●</b> {name} <strong>{val(field==='wind'?speeds(hour)[i]:hour.temp[i])}</strong></span>)}</div>
+   return <div className="legend">{names.map((name,i)=>visible.includes(i)&&<span key={name}><b style={{color:colors[i]}}>●</b> {name} <strong>{val(field==='wind'?speeds(hour)[i]:hour.temp[i])}</strong></span>)}</div>
  }
  function block(row:Hour[]){
    return <table key={row[0].ts}><thead><tr><th></th>{row.map(h=><th key={h.ts} className={h===hour?'sel':''}><button aria-label={stamp(h)} onClick={()=>select(h.ts)}>{h.label.slice(0,2)}{stamp(h)!==h.label&&<small style={{display:'block',fontSize:8}}>{h.offset.replace('GMT','')}</small>}</button></th>)}</tr></thead>
-    <tbody>{names.map((name,i)=><tr key={name}><th scope="row"><b style={{color:colors[i]}}>●</b> {name}</th>
+    <tbody>{names.map((name,i)=>visible.includes(i)&&<tr key={name}><th scope="row"><b style={{color:colors[i]}}>●</b> {name}</th>
       {row.map(h=><td key={h.ts} className={h===hour?'sel':''}><button aria-label={name+' '+stamp(h)+' '+val(speeds(h)[i])} onClick={()=>select(h.ts)}>{val(speeds(h)[i])}</button></td>)}
     </tr>)}</tbody></table>
  }
@@ -163,28 +177,41 @@ function App(){
     <div className="date"><button aria-label={tr('Предыдущий день','Previous day')} disabled={!d} onClick={()=>dayChange(-1)}><ChevronLeft/></button>
       <strong>{dayLabel}</strong><button aria-label={tr('Следующий день','Next day')} disabled={d>=days.length-1} onClick={()=>dayChange(1)}><ChevronRight/></button></div>
     <div className={big?'map big':'map'}>
-      <SpotMap lat={spot.lat} lon={spot.lon} hour={hour} focus={focus} label={title(spot)} error={mapError}/>
+      <SpotMap lat={spot.lat} lon={spot.lon} hour={hour} visible={visible} focus={focus} label={title(spot)} error={mapError}/>
       <strong>{stamp(hour)}</strong>
       <button ref={mapButton} aria-label={big?tr('Свернуть','Collapse'):tr('Раскрыть карту','Expand map')} onClick={()=>{expand(!big);highlight(-1);mapButton.current?.focus()}}>{big?<Minimize2/>:<Maximize2/>}</button>
     </div>
     <div className="line"><h2>{agree}</h2><button aria-label={settings+' · '+agree} onClick={()=>{edit(spot);show('settings')}}><Info size={16}/></button>
-     <small>{diff(score.delta)} · {score.count}/3</small></div>
-    <div className="strip">{hours.map(h=><button key={h.ts} aria-label={stamp(h)+' '+diff(spread(h.wind).delta)} aria-current={h===hour} onClick={()=>select(h.ts)}><i className={'level'+spread(h.wind).level}/></button>)}</div>
+     <small>{diff(score.delta)} · {score.count}/{visible.length}</small></div>
+    <div className="strip">{hours.map(h=><button key={h.ts} aria-label={stamp(h)+' '+diff(spread(selected(h.wind)).delta)} aria-current={h===hour} onClick={()=>select(h.ts)}><i className={'level'+spread(selected(h.wind)).level}/></button>)}</div>
     <div className="ticks">{['00','06','12','18','23'].map(x=><span key={x}>{x}</span>)}</div>
+    {!big&&<div className="tabs">{[true,false].map(v=><button key={String(v)} aria-pressed={table===v} onClick={()=>tab(v)}>{v?tr('Таблица','Table'):tr('График','Chart')}</button>)}</div>}
+    <div className={styles.filters} role="group" aria-label={tr('Модели прогноза','Forecast models')}>
+      {names.map((name,i)=>{
+        const enabled=visible.includes(i)
+        const last=enabled&&visible.length===1
+        return <button key={name} aria-pressed={enabled} disabled={last}
+          title={last?tr('Оставьте хотя бы одну модель','Keep at least one model'):name}
+          onClick={()=>toggleModel(i)}>
+          <span style={{borderColor:colors[i],background:enabled?colors[i]:'transparent'}}>
+            {enabled&&<Check size={12} strokeWidth={3.5}/>}
+          </span>{name}
+        </button>
+      })}
+    </div>
     {!big&&<>
-      <div className="tabs">{[true,false].map(v=><button key={String(v)} aria-pressed={table===v} onClick={()=>tab(v)}>{v?tr('Таблица','Table'):tr('График','Chart')}</button>)}</div>
       {table?<><h2>{wind}, {unit}</h2>{[hours.filter(h=>h.label<'12'),hours.filter(h=>h.label>='12')].flatMap(a=>a.length>12?[a.slice(0,12),a.slice(12)]:[a]).filter(a=>a.length).map(block)}</>:
       (['wind','temp'] as const).map(k=><section key={k}><div className="line"><h2>{k==='wind'?wind+', '+unit:temp+', °C'}</h2>{legend(k)}</div>
-       <Suspense fallback={<div className="plot"/>}><Chart scale={scale} hours={hours} index={idx} field={k} label={k==='wind'?wind:temp} onChange={i=>select(hours[i].ts)}/></Suspense></section>)}
+       <Suspense fallback={<div className="plot"/>}><Chart visible={visible} scale={scale} hours={hours} index={idx} field={k} label={k==='wind'?wind:temp} onChange={i=>select(hours[i].ts)}/></Suspense></section>)}
     </>}
     <div className="summary">
       <button disabled={!idx} aria-label={tr('Час назад','Previous hour')} onClick={()=>select(hours[idx-1].ts)}><ChevronLeft size={18}/></button>
       <strong>{stamp(hour)}</strong>
       <button disabled={idx===hours.length-1} aria-label={tr('Час вперёд','Next hour')} onClick={()=>select(hours[idx+1].ts)}><ChevronRight size={18}/></button>
-      {big?<span>{gap} {diff(score.delta)}</span>:<><span>{range(speeds(hour))} {unit}</span><span>{range(hour.temp)} °C</span></>}
+      {big?<span>{gap} {diff(score.delta)}</span>:<><span>{range(selected(speeds(hour)))} {unit}</span><span>{range(selected(hour.temp))} °C</span></>}
     </div>
     {big&&<><small>{tr('Направление — откуда дует ветер','Direction — wind from')}</small>
-      {names.map((name,i)=><button className="model" key={name} aria-pressed={focus===i} onClick={()=>highlight(focus===i?-1:i)}>
+      {names.map((name,i)=>visible.includes(i)&&<button className="model" key={name} aria-pressed={focus===i} onClick={()=>highlight(focus===i?-1:i)}>
         <span><b style={{color:colors[i]}}>●</b> {name}</span><span>{val(speeds(hour)[i])} {unit}</span><span>{hour.wind[i]!=null&&hour.wind[i]!>0&&hour.dir[i]!=null?val(hour.dir[i])+'° '+(ru?['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ']:['N','NE','E','SE','S','SW','W','NW'])[Math.round(hour.dir[i]!/45)%8]:'—'}</span><span>{val(hour.temp[i])} °C</span>
       </button>)}</>}
     <small>{hour.date} · {data.zone} · {spot.cell==='sea'?sea:nearest}</small>

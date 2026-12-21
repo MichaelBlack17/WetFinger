@@ -67,3 +67,8 @@
 .page footer{text-align:center;margin-top:12px}
 @media(max-width:375px){.page{padding-inline:7px}.page header strong{font-size:23px}.page header img{width:42px}.page table button{letter-spacing:-.6px}.page h2{font-size:14px}}
 @media(max-width:330px){.page table{font-size:9px}.page header strong{font-size:19px}.page header img{width:32px}}
+.filters {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
+.filters button {font-size:14px;font-weight:650;min-height:42px;border-radius:10px;background:#102e48;border:1px solid #41627e}
+.filters button[aria-pressed=false] {color:#b0c1d0;background:transparent;border-color:#264660}
+.filters button:disabled {opacity:1;cursor:default}
+.filters span {width:15px;height:15px;border:2px solid;display:grid;place-content:center;color:#031629;border-radius:50%}

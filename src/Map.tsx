@@ -3,8 +3,8 @@ import 'leaflet/dist/leaflet.css'
 import {useEffect,useRef,useState} from 'react'
 import {colors,finite,vector,type Hour} from './forecast.ts'
 
-type Props={target?:{zoom:number};lat:number;lon:number;hour?:Hour;focus?:number;pick?:(lat:number,lon:number)=>void;error:string;label:string}
-export default function SpotMap({target,lat,lon,hour,focus=-1,pick,error,label}:Props){
+type Props={visible?:number[];target?:{zoom:number};lat:number;lon:number;hour?:Hour;focus?:number;pick?:(lat:number,lon:number)=>void;error:string;label:string}
+export default function SpotMap({visible,target,lat,lon,hour,focus=-1,pick,error,label}:Props){
   const el=useRef<HTMLDivElement>(null)
   const map=useRef<L.Map|null>(null)
   const callback=useRef(pick)
@@ -39,12 +39,13 @@ export default function SpotMap({target,lat,lon,hour,focus=-1,pick,error,label}:
     const point=L.circleMarker([lat,lon],{radius:7,color:'white',fillColor:'#e31331',fillOpacity:1}).addTo(map.current!)
     return ()=>{point.remove()}
   },[lat,lon])
-  const max=Math.max(0,...(hour?.wind.filter(finite)??[]))
+  const max=Math.max(0,...(hour?.wind.filter((_,i)=>!visible||visible.includes(i)).filter(finite)??[]))
   return <>
     <div ref={el} className="tiles" aria-label={label}/>
     {failed&&<span className="tileError">{error} · {lat}, {lon}</span>}
     {!pick&&<svg className="arrows" aria-hidden="true">
       {hour?.wind.map((v,i)=>{
+        if(visible&&!visible.includes(i))return null
         const arrow=vector(v,hour.dir[i],max)
         if(!arrow||(focus!==-1&&focus!==i))return null
         const l=arrow.length*radius, w=Math.min(l*0.4,11)
