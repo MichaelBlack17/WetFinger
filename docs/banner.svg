@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title">
+  <title id="title">WetFinger — прогноз ветра для кайтсерфинга</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".45">
+      <stop stop-color="#031628"/><stop offset=".57" stop-color="#092b46"/><stop offset="1" stop-color="#0b5168"/>
+    </linearGradient>
+    <linearGradient id="water">
+      <stop stop-color="#336c97"/><stop offset=".68" stop-color="#42daca"/><stop offset="1" stop-color="#62baff"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="340" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+  <rect width="1200" height="340" fill="url(#sky)"/>
+  <g fill="none" stroke="#83cee1" opacity=".14" stroke-width="1.5">
+    <circle cx="956" cy="177" r="115"/><circle cx="956" cy="177" r="165"/><circle cx="956" cy="177" r="215"/>
+    <path d="M956 0V340M707 177H1200" stroke-dasharray="4 9"/>
+  </g>
+  <path d="M732 234Q820 182 922 218L1012 201 1072 170 1094 176 1154 147 1200 140V340H710Z" fill="#09273e" opacity=".64"/>
+  <g fill="none" stroke="url(#water)" stroke-width="1.6">
+    <path d="M-20 294 C300 250 440 408 775 251 S1060 270 1240 185" opacity="0.52"/>
+    <path d="M-20 300 C300 260 440 410 775 257 S1060 276 1240 193" opacity="0.50"/>
+    <path d="M-20 306 C300 270 440 412 775 263 S1060 282 1240 201" opacity="0.48"/>
+    <path d="M-20 312 C300 280 440 414 775 269 S1060 288 1240 209" opacity="0.47"/>
+    <path d="M-20 318 C300 290 440 416 775 275 S1060 294 1240 217" opacity="0.45"/>
+    <path d="M-20 324 C300 300 440 418 775 281 S1060 300 1240 225" opacity="0.43"/>
+    <path d="M-20 330 C300 310 440 420 775 287 S1060 306 1240 233" opacity="0.41"/>
+    <path d="M-20 336 C300 320 440 422 775 293 S1060 312 1240 241" opacity="0.39"/>
+    <path d="M-20 342 C300 330 440 424 775 299 S1060 318 1240 249" opacity="0.38"/>
+    <path d="M-20 348 C300 340 440 426 775 305 S1060 324 1240 257" opacity="0.36"/>
+    <path d="M-20 354 C300 350 440 428 775 311 S1060 330 1240 265" opacity="0.34"/>
+    <path d="M-20 360 C300 360 440 430 775 317 S1060 336 1240 273" opacity="0.32"/>
+    <path d="M-20 366 C300 370 440 432 775 323 S1060 342 1240 281" opacity="0.30"/>
+    <path d="M-20 372 C300 380 440 434 775 329 S1060 348 1240 289" opacity="0.29"/>
+    <path d="M-20 378 C300 390 440 436 775 335 S1060 354 1240 297" opacity="0.27"/>
+    <path d="M-20 384 C300 400 440 438 775 341 S1060 360 1240 305" opacity="0.25"/>
+    <path d="M-20 390 C300 410 440 440 775 347 S1060 366 1240 313" opacity="0.23"/>
+    <path d="M-20 396 C300 420 440 442 775 353 S1060 372 1240 321" opacity="0.21"/>
+    <path d="M-20 402 C300 430 440 444 775 359 S1060 378 1240 329" opacity="0.20"/>
+    <path d="M-20 408 C300 440 440 446 775 365 S1060 384 1240 337" opacity="0.18"/>
+    <path d="M-20 414 C300 450 440 448 775 371 S1060 390 1240 345" opacity="0.16"/>
+    <path d="M-20 420 C300 460 440 450 775 377 S1060 396 1240 353" opacity="0.14"/>
+  </g>
+  <g transform="translate(52 61) scale(1.52)">
+    <g fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round">
+      <path d="M22 30 Q55 -1 76 34 M13 52 C18 23 62 8 69 44 M14 70 C17 34 52 16 59 50 M22 78 C19 62 34 32 46 43 S39 69 65 67 M31 84 C27 73 32 58 40 52 C32 74 48 83 63 77 M44 92 Q36 85 36 79"/>
+    </g>
+    <path fill="#ff2439" d="M58 54 C68 66 83 31 104 48 C87 41 61 78 58 54 M65 72 Q94 53 102 66 Q95 60 65 72"/>
+  </g>
+  <text x="235" y="169" fill="#fff" font-family="Georgia,serif" font-size="99" font-weight="bold" letter-spacing="-4">WetFinger</text>
+  <text x="241" y="214" font-family="Arial,sans-serif" fill="#92dcd9" font-size="19" font-weight="bold" letter-spacing="4">KITESURFING FORECAST</text>
+  <g transform="translate(15 0)">
+    <path d="M820 111L950 195 1033 53M853 76L950 195 994 43" fill="none" stroke="#c6ecff" stroke-width="1.25" opacity=".8"/>
+    <path fill="#ff3046" d="M818 115Q850 2 1007 22Q1027 26 1035 56Q902 31 818 115Z"/>
+    <path fill="#bd1430" d="M818 115Q841 65 898 48L910 62Q863 76 818 115M983 24L1003 52 1035 56Q1022 30 983 24"/>
+    <path d="M873 44Q882 38 890 35L902 65 887 72Z" fill="#fff"/>
+    <path d="M941 201l19-13" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="970" cy="200" r="7" fill="#fff"/>
+    <path d="M951 196L960 209 970 211 979 224 956 229 945 247 M968 226L980 237 983 247" stroke="#fff" stroke-width="6" stroke-linejoin="round" fill="none" stroke-linecap="round"/>
+    <path d="M925 245Q962 257 1001 243" stroke="#ff4655" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M953 252L1012 246 1056 221 1031 245 1100 231 1023 255Z" fill="#d2fffb" opacity=".78"/>
+  </g>
+  </g>
+</svg>
