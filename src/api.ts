@@ -6,12 +6,12 @@ export const spots = {
 } as const
 export type Spot = keyof typeof spots
 export type Cell = 'nearest' | 'sea'
-export function forecastUrl(spot: Spot, cell: Cell) {
-  const [lat, lon] = spots[spot]
+export function forecastUrl(spot: Spot | readonly [number,number], cell: Cell) {
+  const [lat, lon] = typeof spot === 'string' ? spots[spot] : spot
   const params = new URLSearchParams({
     latitude: String(lat), longitude: String(lon), cell_selection: cell,
     hourly: fields.join(','), models: models.join(','), wind_speed_unit: 'ms',
-    temperature_unit: 'celsius', timezone: 'auto', timeformat: 'unixtime', forecast_days: '7'
+    temperature_unit: 'celsius', timezone: 'auto', timeformat: 'unixtime', past_days: '1', forecast_days: '8'
   })
   return 'https://api.open-meteo.com/v1/forecast?' + params
 }

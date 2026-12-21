@@ -1,2 +1,14 @@
-import { defineConfig } from 'vite'
-export default defineConfig({ base: '/WetFinger/' })
+import {defineConfig} from 'vite'
+import {VitePWA} from 'vite-plugin-pwa'
+export default defineConfig({
+ base:'/WetFinger/',
+ plugins:[VitePWA({
+  registerType:'autoUpdate',
+  manifest:{
+    name:'WetFinger',short_name:'WetFinger',start_url:'/WetFinger/',scope:'/WetFinger/',
+    display:'standalone',background_color:'#061d34',theme_color:'#061d34',
+    icons:[192,512].map(size=>({src:'icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))
+  },
+  workbox:{globPatterns:['**/*.{html,css,js,svg,png,webmanifest}'],navigateFallback:'index.html',cleanupOutdatedCaches:true}
+ })]
+})

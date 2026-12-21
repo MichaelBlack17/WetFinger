@@ -11,92 +11,103 @@
       34.5
     ],
     "timezone": "Africa/Cairo",
-    "hours": 168,
-    "first": 1797804000,
-    "last": 1798405200,
+    "hours": 216,
+    "first": 1797717600,
+    "last": 1798491600,
     "series": {
       "wind_speed_10m_ecmwf_ifs025": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          2.95,
-          2.88,
-          2.84
+          2.75,
+          2.86,
+          2.92
         ]
       },
       "wind_direction_10m_ecmwf_ifs025": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          332,
-          326,
-          321
+          303,
+          295,
+          292
         ]
       },
       "temperature_2m_ecmwf_ifs025": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          17.2,
-          16.9,
-          16.4
+          15.6,
+          15.4,
+          15.1
         ]
       },
       "wind_speed_10m_gfs_global": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          3.92,
-          3.8,
-          3.69
+          1.84,
+          1.79,
+          2.28
         ]
       },
       "wind_direction_10m_gfs_global": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          322,
-          325,
-          327
+          315,
+          333,
+          331
         ]
       },
       "temperature_2m_gfs_global": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          17.1,
-          17.2,
-          17
+          15.3,
+          14.9,
+          14.9
         ]
       },
       "wind_speed_10m_icon_global": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          3.69,
-          3.69,
-          3.52
+          2.73,
+          2.73,
+          3
         ]
       },
       "wind_direction_10m_icon_global": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          347,
-          347,
-          345
+          332,
+          332,
+          334
         ]
       },
       "temperature_2m_icon_global": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          20.8,
-          20.5,
-          20.4
+          19.9,
+          19.7,
+          19.4
         ]
       }
-    }
+    },
+    "at14": [
+      4.11,
+      1.82,
+      3.11
+    ],
+    "displayed": [
+      "4.1",
+      "1.8",
+      "3.1"
+    ],
+    "date": "2026-12-21 · Africa/Cairo · Nearest"
   },
   {
     "spot": "dahab",
@@ -110,191 +121,103 @@
       34.5
     ],
     "timezone": "Africa/Cairo",
-    "hours": 168,
-    "first": 1797804000,
-    "last": 1798405200,
+    "hours": 216,
+    "first": 1797717600,
+    "last": 1798491600,
     "series": {
       "wind_speed_10m_ecmwf_ifs025": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          7.31,
-          6.96,
-          6.72
+          5,
+          4.88,
+          5.02
         ]
       },
       "wind_direction_10m_ecmwf_ifs025": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          17,
-          16,
-          15
+          20,
+          15,
+          13
         ]
       },
       "temperature_2m_ecmwf_ifs025": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          21.7,
-          21.4,
-          21.2
+          21.1,
+          21,
+          20.8
         ]
       },
       "wind_speed_10m_gfs_global": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          6.77,
-          6.14,
-          6.6
+          4.24,
+          4.8,
+          5.04
         ]
       },
       "wind_direction_10m_gfs_global": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          352,
-          353,
-          358
+          345,
+          359,
+          353
         ]
       },
       "temperature_2m_gfs_global": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          18.5,
-          18.5,
-          18.4
+          18.2,
+          17.9,
+          17.6
         ]
       },
       "wind_speed_10m_icon_global": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          3.69,
-          3.69,
-          3.52
+          2.73,
+          2.73,
+          3
         ]
       },
       "wind_direction_10m_icon_global": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          347,
-          347,
-          345
+          332,
+          332,
+          334
         ]
       },
       "temperature_2m_icon_global": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          20.8,
-          20.5,
-          20.4
+          19.9,
+          19.7,
+          19.4
         ]
       }
-    }
-  },
-  {
-    "spot": "lake",
-    "cell": "sea",
-    "point": [
-      56.76,
-      38.8
+    },
+    "at14": [
+      6.48,
+      6.71,
+      3.11
     ],
-    "grid": [
-      56.75,
-      38.75
+    "displayed": [
+      "6.5",
+      "6.7",
+      "3.1"
     ],
-    "timezone": "Europe/Moscow",
-    "hours": 168,
-    "first": 1797886800,
-    "last": 1798488000,
-    "series": {
-      "wind_speed_10m_ecmwf_ifs025": {
-        "unit": "m/s",
-        "missing": 0,
-        "firstThree": [
-          4.47,
-          4.47,
-          4.39
-        ]
-      },
-      "wind_direction_10m_ecmwf_ifs025": {
-        "unit": "°",
-        "missing": 0,
-        "firstThree": [
-          170,
-          170,
-          168
-        ]
-      },
-      "temperature_2m_ecmwf_ifs025": {
-        "unit": "°C",
-        "missing": 0,
-        "firstThree": [
-          0.5,
-          0.4,
-          0.2
-        ]
-      },
-      "wind_speed_10m_gfs_global": {
-        "unit": "m/s",
-        "missing": 0,
-        "firstThree": [
-          4.75,
-          4.75,
-          4.96
-        ]
-      },
-      "wind_direction_10m_gfs_global": {
-        "unit": "°",
-        "missing": 0,
-        "firstThree": [
-          172,
-          172,
-          171
-        ]
-      },
-      "temperature_2m_gfs_global": {
-        "unit": "°C",
-        "missing": 0,
-        "firstThree": [
-          0.7,
-          0.7,
-          0.7
-        ]
-      },
-      "wind_speed_10m_icon_global": {
-        "unit": "m/s",
-        "missing": 0,
-        "firstThree": [
-          3.95,
-          3.65,
-          3.92
-        ]
-      },
-      "wind_direction_10m_icon_global": {
-        "unit": "°",
-        "missing": 0,
-        "firstThree": [
-          171,
-          171,
-          174
-        ]
-      },
-      "temperature_2m_icon_global": {
-        "unit": "°C",
-        "missing": 0,
-        "firstThree": [
-          0.4,
-          0.4,
-          0.4
-        ]
-      }
-    }
+    "date": "2026-12-21 · Africa/Cairo · Sea"
   },
   {
     "spot": "lake",
@@ -308,26 +231,26 @@
       38.75
     ],
     "timezone": "Europe/Moscow",
-    "hours": 168,
-    "first": 1797886800,
-    "last": 1798488000,
+    "hours": 216,
+    "first": 1797800400,
+    "last": 1798574400,
     "series": {
       "wind_speed_10m_ecmwf_ifs025": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          4.47,
-          4.47,
-          4.39
+          4.03,
+          4.09,
+          4.09
         ]
       },
       "wind_direction_10m_ecmwf_ifs025": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          170,
-          170,
-          168
+          157,
+          158,
+          158
         ]
       },
       "temperature_2m_ecmwf_ifs025": {
@@ -336,63 +259,184 @@
         "firstThree": [
           0.5,
           0.4,
-          0.2
+          0.4
         ]
       },
       "wind_speed_10m_gfs_global": {
         "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          4.75,
-          4.75,
-          4.96
+          3.86,
+          3.89,
+          3.96
         ]
       },
       "wind_direction_10m_gfs_global": {
         "unit": "°",
         "missing": 0,
         "firstThree": [
-          172,
-          172,
-          171
+          159,
+          162,
+          164
         ]
       },
       "temperature_2m_gfs_global": {
         "unit": "°C",
         "missing": 0,
         "firstThree": [
-          0.7,
-          0.7,
-          0.7
+          0.1,
+          0,
+          0
         ]
       },
       "wind_speed_10m_icon_global": {
         "unit": "m/s",
-        "missing": 0,
+        "missing": 20,
         "firstThree": [
-          3.95,
-          3.65,
-          3.92
+          3.2,
+          3.23,
+          3.13
         ]
       },
       "wind_direction_10m_icon_global": {
         "unit": "°",
-        "missing": 0,
+        "missing": 20,
         "firstThree": [
-          171,
-          171,
-          174
+          160,
+          164,
+          173
         ]
       },
       "temperature_2m_icon_global": {
         "unit": "°C",
+        "missing": 20,
+        "firstThree": [
+          0.7,
+          0.7,
+          0.7
+        ]
+      }
+    },
+    "at14": [
+      4.2,
+      4.82,
+      3.51
+    ],
+    "displayed": [
+      "4.2",
+      "4.8",
+      "3.5"
+    ],
+    "date": "2026-12-22 · Europe/Moscow · Nearest"
+  },
+  {
+    "spot": "lake",
+    "cell": "sea",
+    "point": [
+      56.76,
+      38.8
+    ],
+    "grid": [
+      56.75,
+      38.75
+    ],
+    "timezone": "Europe/Moscow",
+    "hours": 216,
+    "first": 1797800400,
+    "last": 1798574400,
+    "series": {
+      "wind_speed_10m_ecmwf_ifs025": {
+        "unit": "m/s",
         "missing": 0,
         "firstThree": [
-          0.4,
+          4.03,
+          4.09,
+          4.09
+        ]
+      },
+      "wind_direction_10m_ecmwf_ifs025": {
+        "unit": "°",
+        "missing": 0,
+        "firstThree": [
+          157,
+          158,
+          158
+        ]
+      },
+      "temperature_2m_ecmwf_ifs025": {
+        "unit": "°C",
+        "missing": 0,
+        "firstThree": [
+          0.5,
           0.4,
           0.4
         ]
+      },
+      "wind_speed_10m_gfs_global": {
+        "unit": "m/s",
+        "missing": 0,
+        "firstThree": [
+          3.86,
+          3.89,
+          3.96
+        ]
+      },
+      "wind_direction_10m_gfs_global": {
+        "unit": "°",
+        "missing": 0,
+        "firstThree": [
+          159,
+          162,
+          164
+        ]
+      },
+      "temperature_2m_gfs_global": {
+        "unit": "°C",
+        "missing": 0,
+        "firstThree": [
+          0.1,
+          0,
+          0
+        ]
+      },
+      "wind_speed_10m_icon_global": {
+        "unit": "m/s",
+        "missing": 20,
+        "firstThree": [
+          3.2,
+          3.23,
+          3.13
+        ]
+      },
+      "wind_direction_10m_icon_global": {
+        "unit": "°",
+        "missing": 20,
+        "firstThree": [
+          160,
+          164,
+          173
+        ]
+      },
+      "temperature_2m_icon_global": {
+        "unit": "°C",
+        "missing": 20,
+        "firstThree": [
+          0.7,
+          0.7,
+          0.7
+        ]
       }
-    }
+    },
+    "at14": [
+      4.2,
+      4.82,
+      3.51
+    ],
+    "displayed": [
+      "4.2",
+      "4.8",
+      "3.5"
+    ],
+    "date": "2026-12-22 · Europe/Moscow · Sea"
   }
 ]
