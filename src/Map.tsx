@@ -3,8 +3,8 @@ import 'leaflet/dist/leaflet.css'
 import {useEffect,useRef,useState} from 'react'
 import {colors,finite,vector,type Hour} from './forecast.ts'
 
-type Props={lat:number;lon:number;hour?:Hour;focus?:number;pick?:(lat:number,lon:number)=>void;error:string;label:string}
-export default function SpotMap({lat,lon,hour,focus=-1,pick,error,label}:Props){
+type Props={target?:{zoom:number};lat:number;lon:number;hour?:Hour;focus?:number;pick?:(lat:number,lon:number)=>void;error:string;label:string}
+export default function SpotMap({target,lat,lon,hour,focus=-1,pick,error,label}:Props){
   const el=useRef<HTMLDivElement>(null)
   const map=useRef<L.Map|null>(null)
   const callback=useRef(pick)
@@ -29,6 +29,9 @@ export default function SpotMap({lat,lon,hour,focus=-1,pick,error,label}:Props){
     observer.observe(box)
     return ()=>{observer.disconnect();m.remove();map.current=null}
   },[])
+  useEffect(()=>{
+    if(target&&pick)map.current?.setView([lat,lon],target.zoom,{animate:false})
+  },[target])
   useEffect(()=>{map.current?.panTo([lat,lon],{animate:false})},[lat,lon])
   // A marker on the picking map stays anchored while the user pans.
   useEffect(()=>{

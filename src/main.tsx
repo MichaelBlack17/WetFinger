@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState,lazy,Suspense} from 'react'
+import {SpotFinder} from './SpotFinder.tsx'
 import {createRoot} from 'react-dom/client'
 import {Settings,Star,ChevronLeft,ChevronRight,ChevronDown,MapPin,Maximize2,Minimize2,RefreshCw,X,Info} from 'lucide-react'
 import {language} from './api.ts'
@@ -18,7 +19,15 @@ function App(){
  const ru=lang==='ru'
  const tr=(r:string,en:string)=>ru?r:en
  const [spot,setSpot]=useState(remembered)
- const [draft,edit]=useState(spot??example)
+ const [draft,setDraft]=useState(spot??example)
+ const [finderVersion,resetFinder]=useState(0)
+ const [finding,setFinding]=useState(false)
+ const [target,setTarget]=useState<{zoom:number}>()
+ function edit(next:Spot){
+   resetFinder(v=>v+1)
+   setFinding(false)
+   setDraft(next)
+ }
  const [panel,show]=useState(spot?'':'pick')
  const [favorites,fav]=useState<Spot[]>([])
  const [storageError,failed]=useState(false)
@@ -114,7 +123,11 @@ function App(){
   {storageError&&<aside>{tr('Хранилище недоступно. Данные только в памяти.','Storage unavailable. Using memory only.')}</aside>}
   {panel==='pick'?<>
     <h1>{choose}</h1>
-    <div className="pickmap"><SpotMap lat={valid?draft.lat:example.lat} lon={valid?draft.lon:example.lon} pick={pick} error={mapError} label={choose}/></div>
+    <SpotFinder key={finderVersion+lang} ru={ru} onBusy={setFinding} onPoint={(p,name,zoom)=>{
+      setDraft(prev=>({...prev,lat:p.lat,lon:p.lon,name}))
+      setTarget({zoom})
+    }}/>
+    <div className="pickmap"><SpotMap lat={valid?draft.lat:example.lat} lon={valid?draft.lon:example.lon} pick={pick} target={target} error={mapError} label={choose}/></div>
     <div className="presets">
     <button onClick={()=>edit({...example,name:tr('Дахаб · Лагуна','Dahab · Lagoon')})}>{tr('Дахаб · Лагуна','Dahab · Lagoon')}</button>
     <button onClick={()=>edit({lat:56.76,lon:38.8,name:tr('Плещеево озеро','Lake Pleshcheyevo'),cell:'nearest'})}>{tr('Плещеево озеро','Lake Pleshcheyevo')}</button></div>
@@ -124,7 +137,7 @@ function App(){
     {!valid&&<aside>{tr('Проверьте координаты','Check coordinates')}</aside>}
     <label>{tr('Название спота','Spot name')}<input maxLength={60} value={draft.name} onChange={e=>edit({...draft,name:e.target.value})}/></label>
     {mode}
-    <button className="primary" disabled={!valid} onClick={()=>open({...draft,name:draft.name.trim()})}>{tr('Открыть прогноз','Open forecast')}</button>
+    <button className="primary" disabled={!valid||finding} onClick={()=>open({...draft,name:draft.name.trim()})}>{tr('Открыть прогноз','Open forecast')}</button>
     {!!favorites.length&&<h2>{tr('Избранное','Favorites')}</h2>}
     {favorites.map(f=><button className="favorite" key={coords(f)} onClick={()=>open(f)}><Star size={16}/>{title(f)}</button>)}
   </>:panel==='settings'?<>
@@ -135,7 +148,7 @@ function App(){
     <p>{tr('Разница максимальной и минимальной скорости. Совпадение прогнозов не гарантирует точность или безопасность. Стрелки указывают, куда дует ветер.','Maximum minus minimum speed. Agreement does not guarantee accuracy or safety. Arrows point downwind.')}</p>
     {['— '+tr('Мало данных','Insufficient data'),'≤ '+diff(1),'> '+val(convert(1,scale))+' – '+diff(2),'> '+diff(2)].map((x,i)=><div key={i}><b className={'level'+i}>●</b> {x}</div>)}
     <h2>{tr('Данные','Data')}</h2>
-    <p>{tr('Координаты передаются Open-Meteo, область карты — OpenStreetMap. Имена, избранное и прогнозы хранятся на устройстве. Очистка данных браузера удалит их.','Coordinates go to Open-Meteo and the map area to OpenStreetMap. Names, favorites and forecasts are local. Clearing site data removes them.')}</p>
+    <p>{tr('Поиск названий — Open-Meteo / GeoNames. Геолокация запрашивается однократно по кнопке. Координаты передаются Open-Meteo, область карты — OpenStreetMap. Имена, избранное и прогнозы хранятся на устройстве. Очистка данных браузера удалит их.','Place searches use Open-Meteo / GeoNames. Location is requested once on tap. Coordinates go to Open-Meteo and the map area to OpenStreetMap. Names, favorites and forecasts are local. Clearing site data removes them.')}</p>
     <p>ECMWF IFS 0.25° · GFS Global · ICON Global</p>
   </>:spot&&<>
     <div className="spot"><button onClick={()=>{edit(spot);show('pick')}}><MapPin size={20}/><span>{title(spot)}</span><ChevronDown size={18}/></button>

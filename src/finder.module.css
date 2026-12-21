@@ -1,0 +1,14 @@
+.finder {margin-bottom:10px}
+.finder form {display:flex;align-items:center;background:#0d2b45;border:1px solid #466982;border-radius:12px;overflow:hidden}
+.finder form:focus-within {border-color:#65cbea}
+.finder form input {border:none;margin:0;min-width:0;font-size:16px;outline:none}
+.finder input::placeholder {color:#b4cde1;font-size:14px}
+.finder form button {width:44px;min-height:44px;flex-shrink:0}
+.finder form button[type=submit] {background:#ca0c26;color:white}
+.finder button.locate {margin-top:7px;width:100%;min-height:42px;border-radius:10px;background:#103451;color:#d4edff;font-size:15px;font-weight:600}
+.locate svg,.list svg {color:#56e6ce;flex-shrink:0}
+.finder [role=status]:not(:empty) {margin:8px 0;color:#ffdd91;font-size:14px}
+.list {max-height:215px;overflow-y:auto;overscroll-behavior:contain}
+.list button {width:100%;text-align:left;justify-content:flex-start;padding:9px 5px;border-bottom:1px solid #35536b}
+.list small {display:block}
+.list button:active {background:#103451}
