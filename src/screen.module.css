@@ -3,7 +3,7 @@
 .page button{background:transparent;color:inherit;border:0;padding:0;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:36px;gap:6px;touch-action:manipulation}
 .page button:disabled{opacity:.35}
 .page button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.page header,:global(.spot),:global(.date),:global(.line),:global(.summary),:global(.update),:global(.pair),:global(.presets),:global(.lang),:global(.legend),:global(.ticks),:global(.tabs){display:flex;align-items:center;gap:6px}
+.page header,:global(.spot),:global(.date),:global(.line),:global(.summary),:global(.update),:global(.pair),:global(.lang),:global(.legend),:global(.ticks),:global(.tabs){display:flex;align-items:center;gap:6px}
 .page header,:global(.spot){border-bottom:1px solid #35536b;min-height:44px}
 .page header img{width:53px;height:53px}
 .page header strong{font:bold 28px Georgia,serif;margin-right:auto}
@@ -14,9 +14,8 @@
 .page aside,:global(.tileError){font-size:13px;color:#ffdd91;padding:6px}
 .page input,.page select{width:100%;border:1px solid #466982;background:#0d2b45;color:white;padding:10px;font:inherit;border-radius:9px;margin-top:4px}
 .page label{display:block;min-width:0;flex:1;margin-top:10px;color:#ccdeef;font-size:14px}
-.page :global(.primary),.page :global(.favorite),:global(.presets) button,:global(.lang) button{background:#113852;border:1px solid #38566e;border-radius:10px;padding:4px 8px;font-size:14px}
+.page :global(.primary),.page :global(.favorite),:global(.lang) button{background:#113852;border:1px solid #38566e;border-radius:10px;padding:4px 8px;font-size:14px}
 .page :global(.favorite),.page :global(.primary){width:100%;margin-top:12px;min-height:44px;font-weight:bold}
-:global(.presets) button{flex:1;margin-top:8px;font-size:13px}
 :global(.spot) button:first-child{flex:1;justify-content:flex-start;min-width:0;font-weight:650;font-size:18px}
 :global(.spot) span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :global(.spot) svg{flex-shrink:0}

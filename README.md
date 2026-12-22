@@ -5,7 +5,7 @@
   ECMWF IFS · GFS Global · ICON Global<br><br>
   <a href="https://michaelblack17.github.io/WetFinger/"><strong>Открыть WetFinger ↗</strong></a>
   &nbsp; · &nbsp; <a href="#install">Установка</a>
-  &nbsp; · &nbsp; <a href="docs/release.md">Версия 1.0.0-rc.6</a>
+  &nbsp; · &nbsp; <a href="docs/release.md">Версия 1.0.0-rc.7</a>
 </p>
 
 <p align="center">
@@ -59,7 +59,7 @@ WetFinger работает в браузере без регистрации. В
 
 **Перед поездкой** откройте нужный спот при наличии сети. Сохранённый прогноз останется доступен без интернета. Для загрузки карты и свежих данных потребуется связь.
 
-Версия **1.0.0-rc.6** прошла проверки в Edge и WebKit. Установка на физических телефонах пока не подтверждена.
+Версия **1.0.0-rc.7** прошла проверки в Edge и WebKit. Установка на физических телефонах пока не подтверждена.
 
 <details><summary><strong>Источники прогнозов и приватность</strong></summary>
 

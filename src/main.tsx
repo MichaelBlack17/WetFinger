@@ -204,9 +204,6 @@ function App(){
       setTarget({zoom})
     }}/>
     <div className="pickmap"><SpotMap lat={valid?draft.lat:example.lat} lon={valid?draft.lon:example.lon} pick={pick} target={target} error={mapError} label={choose}/></div>
-    <div className="presets">
-    <button onClick={()=>edit({...example,name:tr('Дахаб · Лагуна','Dahab · Lagoon')})}>{tr('Дахаб · Лагуна','Dahab · Lagoon')}</button>
-    <button onClick={()=>edit({lat:56.76,lon:38.8,name:tr('Плещеево озеро','Lake Pleshcheyevo'),cell:'nearest'})}>{tr('Плещеево озеро','Lake Pleshcheyevo')}</button></div>
     <div className="pair">{(['lat','lon'] as const).map((k,i)=><label key={k}>{i?tr('Долгота','Longitude'):tr('Широта','Latitude')}
       <input type="number" step="any" min={i?-180:-90} max={i?180:90} value={finite(draft[k])?draft[k]:''} onChange={e=>edit({...draft,[k]:e.target.valueAsNumber,name:''})}/>
     </label>)}</div>

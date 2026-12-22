@@ -21,7 +21,7 @@ page.setDefaultTimeout(7500)
 page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
 const btn=name=>page.getByRole('button',{name,exact:true})
 const click=async name=>btn(name).click()
-const shot=async label=>{await page.waitForTimeout(300);await page.screenshot({path:directory+'/'+label+'.png',fullPage:true})}
+const shot=async label=>{if(process.argv.includes("--no-screenshots"))return;await page.waitForTimeout(300);await page.screenshot({path:directory+'/'+label+'.png',fullPage:true})}
 let hits=0
 function fixture(){
  const start=Math.floor(Date.now()/86400000)*86400
@@ -55,7 +55,15 @@ assert.notEqual(await page.locator('input[type=number]').first().inputValue(),'2
 await page.locator('input[type=number]').first().fill('99')
 assert.ok(await btn('Открыть прогноз').isDisabled())
 await click('EN')
-await click('Dahab · Lagoon')
+assert.equal(await page.getByRole('button',{name:/Dahab|Pleshcheyevo/}).count(),0)
+async function enterSpot(key){
+ const fields=page.locator('input[type=number]')
+ const [lat,lon]=spots[key]
+ await fields.nth(0).fill(String(lat))
+ await fields.nth(1).fill(String(lon))
+ await page.locator('input[maxlength="60"]').fill(key==='dahab'?'Dahab · Lagoon':'Lake Pleshcheyevo')
+}
+await enterSpot('dahab')
 const select=async(spot,cell)=>{
  await page.locator('select').selectOption(cell)
  const request=live?page.waitForResponse(r=>r.url().includes('api.open-meteo.com'),{timeout:20000}):null
@@ -103,7 +111,7 @@ await select('dahab','nearest')
 if(live){
  for (const [spot,cell] of [['dahab','sea'],['lake','nearest'],['lake','sea']]){
   await page.locator('.spot button').first().click()
-  if(spot==='lake')await click('Lake Pleshcheyevo')
+  if(spot==='lake')await enterSpot('lake')
   await select(spot,cell)
  }
  await writeFile('docs/samples.json',JSON.stringify(samples,null,2)+'\n')
@@ -130,6 +138,10 @@ if(live){
  assert.equal(await metric('vector').locator('[aria-current=true] i').getAttribute('class'),'level1')
  await click('ICON')
  await click('Model spread')
+ await page.locator('.spot button').first().click()
+ assert.equal(await page.locator('.favorite').count(),1)
+ await click('Dahab · Lagoon')
+ await click('14:00')
  await click('What is forecast agreement?')
  await page.getByText(/Opposing winds/).waitFor()
  await click('RU')
@@ -287,7 +299,7 @@ if(live){
  await click('14:00')
  assert.equal(await page.locator('td.sel').count(),3)
  await page.locator('.spot button').first().click()
- await click('Плещеево озеро');await click('Открыть прогноз')
+ await enterSpot('lake');await click('Открыть прогноз')
  await page.getByText('Нет сохранённого прогноза').waitFor()
  assert.equal(await page.locator('table').count(),0)
  await ctx.setOffline(false)

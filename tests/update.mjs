@@ -16,7 +16,7 @@ try {
  const page=await browser.newPage({locale:'en'})
  page.setDefaultTimeout(12000)
  await page.goto(server.resolvedUrls.local[0])
- await page.getByText('Dahab · Lagoon').click()
+ await page.getByLabel('Spot name').fill('Test spot')
  await page.getByText('Open forecast').click()
  await page.getByRole('button',{name:'Favorite',exact:true}).click()
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null)
