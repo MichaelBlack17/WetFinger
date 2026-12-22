@@ -45,7 +45,7 @@
 :global(.strip) button:last-child i{border-radius:0 4px 4px 0}
 :global(.strip) button[aria-current=true]:before{content:'';position:absolute;top:-3px;border:6px solid transparent;border-top-color:white}
 :global(.strip) button[aria-current=true] i{outline:2px solid white;z-index:1}
-:global(.level0){color:#8498a7}:global(.level1){color:#4bcd7a}:global(.level2){color:#ffc142}:global(.level3){color:#ff7767}
+:global(.level0){color:#9baebb}:global(.level1){color:#35c58f}:global(.level2){color:#a2d662}:global(.level3){color:#ffbf44}:global(.level4){color:#fa8846}:global(.level5){color:#ff6176}
 :global(.ticks),:global(.update){justify-content:space-between;font-size:12px}
 :global(.tabs),:global(.summary),:global(.model){border:1px solid #355873;background:#0b2b45;border-radius:11px;margin:10px 0 4px;overflow:hidden}
 :global(.tabs) button{flex:1;font-weight:700}
@@ -75,3 +75,17 @@
 .filters button[aria-pressed=false] {color:#b0c1d0;background:transparent;border-color:#264660}
 .filters button:disabled {opacity:1;cursor:default}
 .filters span {width:15px;height:15px;border:2px solid;display:grid;place-content:center;color:#031629;border-radius:50%}
+
+.page :global(.ticks){gap:0;font-size:11px;color:#bfd1e1}
+:global(.ticks) span{flex:1;text-align:center;min-width:0}
+:global(.ticks) span[aria-current=true]{font-weight:bold;color:white}
+.page button.disclose{width:100%;justify-content:space-between;font-size:14px;color:#8cd6ff;font-weight:600}
+.disclose[aria-expanded=true] svg{transform:rotate(180deg)}
+.breakdown{border-top:1px solid #2c516a;padding:6px 0}
+.breakdown>div:not(:global(.strip),:global(.ticks)){display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.breakdown strong{margin-left:auto}
+.breakdown :global(.strip) i{height:10px}
+.breakdown :global(.strip) button[aria-current=true]:before{display:none}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 3px;text-align:right;font-size:clamp(11px,3vw,14px)}
+.scale div{display:contents}
+.scale strong,.scale>span:first-child{text-align:left}

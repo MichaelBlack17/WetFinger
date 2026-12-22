@@ -50,11 +50,6 @@ export function normalize(data:any,now=Date.now()):Snapshot{
   if(!result.flat().some(x=>x.wind.some(finite)||x.temp.some(finite))) throw Error('empty')
   return {zone,loaded:now,days:result}
 }
-export function spread(values:Val[]){
-  const valid=values.filter(finite)
-  const delta=valid.length<2?null:Number((Math.max(...valid)-Math.min(...valid)).toFixed(8))
-  return {delta,count:valid.length,level:delta===null?0:delta<=1?1:delta<=2?2:3}
-}
 export function vector(speed:Val,from:Val,max:number){
   return !speed||from===null||max<=0?null:{angle:(from+180)%360,length:speed/max}
 }

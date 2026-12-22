@@ -3,8 +3,9 @@ import {SpotFinder} from './SpotFinder.tsx'
 import {createRoot} from 'react-dom/client'
 import {Check,Settings,Star,ChevronLeft,ChevronRight,ChevronDown,MapPin,Maximize2,Minimize2,RefreshCw,X,Info} from 'lucide-react'
 import {language} from './api.ts'
-import {convert,type Unit,clock,colors,finite,names,spread,type Hour,type Spot,type Val} from './forecast.ts'
+import {convert,type Unit,clock,colors,finite,names,type Hour,type Spot,type Val} from './forecast.ts'
 import {local,save,read,write,useForecast} from './storage.ts'
+import {agreement,limits,type Metric} from './agreement.ts'
 import SpotMap from './Map.tsx'
 const Chart=lazy(()=>import('./Chart.tsx').then(m=>({default:m.Chart})))
 import styles from './screen.module.css'
@@ -85,7 +86,7 @@ function App(){
  const wind=tr('Ветер','Wind')
  const temp=tr('Температура','Temperature')
  const agree=tr('Согласованность','Agreement')
- const gap=tr('Разброс','Spread')
+ const [expanded,setExpanded]=useState(false)
  const helpTitle=tr('Что такое согласованность?','What is forecast agreement?')
  const modelTitle=tr('Модели и точность прогноза','Models and forecast accuracy')
  const modelHelp=<>
@@ -103,23 +104,57 @@ function App(){
    <p>{tr('Точность проверяют по наблюдениям. Например, сравните прогнозы за сутки до старта с замерами на споте в тот же час. Повторите в разные дни. Если обещали 9 м/с, а измерили 6 м/с, ошибка по скорости — 3 м/с. Направление проверяйте отдельно.','Check forecasts against observations. Compare forecasts made 24 hours ahead with readings at the spot for the forecast hour. Repeat over several days. A forecast of 9 m/s and a reading of 6 m/s give an absolute speed error of 3 m/s. Check direction separately.')}</p>
    <p>{tr('WetFinger не сверяет прогнозы с местной станцией. Согласованность показывает близость моделей друг к другу, а точность — к реальному ветру.','WetFinger does not verify forecasts against a local station. Agreement measures how close the models are to each other. Accuracy measures how close they are to the observed wind.')}</p>
  </>
+ const levels=ru?['Мало данных','Высокая','Хорошая','Средняя','Низкая','Очень низкая']:['Insufficient data','High','Good','Moderate','Low','Very low']
+ const labels={vector:tr('Векторы','Vectors'),speed:tr('Скорость','Speed'),direction:tr('Направление','Direction')}
+ const scores=hours.map(h=>agreement(h,visible))
+ const score=scores[idx]
+ function amount(metric:Metric,x:number){
+   return metric==='direction'?val(x)+'°':val(convert(x,scale))+' '+unit
+ }
+ function diff(metric:Metric,x:Val){
+   if(x===null)return '—'
+   const shown=amount(metric,x)
+   return (limits[metric].some(t=>x>t&&shown===amount(metric,t))?'>':'')+shown
+ }
  const help=<>
-   <p>{tr('Согласованность показывает, насколько близки прогнозы скорости ветра для одного спота и часа. Каждое деление полосы — один час.','Agreement shows how closely wind speed forecasts match at the same spot and time. Each segment represents one hour.')}</p>
+   <p>{tr('Согласованность показывает, насколько похожи прогнозы ветра в одном месте на один и тот же час. Чем ближе стрелки по длине и углу, тем выше согласованность.','Agreement compares wind forecasts for the same place and hour. Arrows with similar lengths and directions indicate closer agreement.')}</p>
    <h2>{tr('Как читать полосу','Reading the strip')}</h2>
-   <p>{tr('Вычитаем самую низкую скорость из самой высокой. Чем меньше разница, тем выше согласованность.','We subtract the lowest speed from the highest. A smaller difference means closer agreement.')}</p>
-   {['— '+tr('Мало данных','Insufficient data'),'≤ '+diff(1),'> '+val(convert(1,scale))+' – '+diff(2),'> '+diff(2)].map((x,i)=><div key={i}><b className={'level'+i}>●</b> {x} {['',tr('· высокая','· high'),tr('· средняя','· moderate'),tr('· низкая','· low')][i]}</div>)}
-   <p>{tr('Например, при прогнозах','For example, with forecasts of')} {[7,8,9].map(v=>val(convert(v,scale))).join(' / ')} {unit} {tr('разброс составит','the spread is')} {diff(2)}.</p>
+   <p>{tr('Каждое деление — один час. Для общей полосы вычисляем средний вектор ветра и среднеквадратичное отклонение от него. При одинаковой скорости встречные ветры дадут большой разброс.','Each segment covers one hour. The main strip uses the root mean square distance from the mean wind vector. Opposing winds at the same speed can have a large spread.')}</p>
+   <p>{tr('Раскройте «Разброс по моделям». Для скорости сравниваем максимум и минимум. Для направления берём наибольший угол между парами стрелок по короткой дуге. Между 350° и 10° всего 20°.','Expand “Model spread”. Speed spread is the highest minus the lowest speed. Direction spread is the largest shortest angle between any two arrows. From 350° to 10° the gap is just 20°.')}</p>
+   <h2>{tr('Пример','Example')}</h2>
+   <p>{tr('При скоростях','For speeds of')} {[8,7,9].map(v=>val(convert(v,scale))).join(' / ')} {unit} {tr('и направлениях 260°, 260° и 290° векторное отклонение равно','and directions of 260°, 260° and 290°, vector spread is')} {amount('vector',2.164695)}. {labels.speed} · {amount('speed',2)}. {labels.direction} · 30°.</p>
+   <h2>{tr('Шкала WetFinger','WetFinger scale')}</h2>
+   <p>{tr('Верхние границы включены. Цвет определяется до округления.','Upper bounds are inclusive. Colors use unrounded values.')}</p>
+   <div className={styles.scale}>
+     <span>{tr('Уровень','Level')}</span>{Object.values(labels).map(x=><span key={x}>{x}</span>)}
+     {levels.slice(1).map((label,i)=><div key={label}>
+       <strong className={'level'+(i+1)}>{label}</strong>
+       {(['vector','speed','direction'] as const).map(m=><span key={m}>{i===4?'>':'≤'} {amount(m,limits[m][Math.min(i,3)])}</span>)}
+     </div>)}
+   </div>
    <h2>{tr('Что значит 2/3?','What does 2/3 mean?')}</h2>
-   <p>{tr('Из трёх включённых моделей прогноз есть у двух. Отключённые модели не учитываются. Для сравнения нужны хотя бы два прогноза.','Two of the three enabled models have data. Hidden models are excluded. At least two forecasts are needed for comparison.')}</p>
-   <p>{tr('Направление не влияет на цвет. Сравните стрелки на карте — они показывают, куда дует ветер. Даже при полном совпадении модели могут ошибаться. Проверяйте условия на месте.','Direction does not affect the color. Compare the arrows on the map, which point downwind. Even when all models agree, they can be wrong. Check local conditions.')}</p>
+   <p>{tr('Из трёх включённых моделей у двух есть данные для вектора. При штиле учитываем нулевой вектор без направления. Если для отдельной полосы доступно меньше двух значений, она серая.','Two of three enabled models have usable vectors. Calm counts as a zero vector without a direction. A strip is gray when fewer than two values are available for that measure.')}</p>
+   <p>{tr('Даже полное совпадение прогнозов не гарантирует точность. Проверяйте условия на месте.','Even perfect agreement does not guarantee accuracy. Check local conditions.')}</p>
  </>
  const isFav=favorites.some(s=>spot&&coords(s)===coords(spot))
- const score=hour&&spread(selected(hour.wind))
- function diff(v:Val){
-   if(v===null)return tr('Мало данных','Insufficient data')
-   const speed=val(convert(v,scale))
-   const above=[1,2].some(x=>v>x&&speed===val(convert(x,scale)))
-   return (above?'>':'')+speed+' '+unit
+ function strip(metric:Metric){
+   return <div className="strip" data-metric={metric}>{hours.map((h,i)=>{
+     const {delta,level}=scores[i][metric]
+     const text=[stamp(h),labels[metric],levels[level],diff(metric,delta)].join(' · ')
+     return <button key={h.ts} title={text} aria-label={text} aria-current={h===hour} onClick={()=>select(h.ts)}><i className={'level'+level}/></button>
+   })}</div>
+ }
+ const ticks=<div className="ticks">{hours.map((h,i)=>{
+   const marked=i===idx||Math.abs(i-idx)>1&&(i===0||i===hours.length-1||['06','12','18'].includes(h.label.slice(0,2)))
+   return <span key={h.ts} aria-current={i===idx}>{marked?h.label.slice(0,2):''}</span>
+ })}</div>
+ function bearingRange(){
+   const a=score.bearings
+   if(a.length<2)return ''
+   const first=a[0],last=a[a.length-1]
+   if(first===last)return val(first)+'°'
+   if((last-first+360)%360>180)return a.map(x=>val(x)+'°').join(' · ')
+   return val(first)+'–'+val(last)+'°'
  }
  function persist(list:Spot[]){
    fav(list)
@@ -212,9 +247,19 @@ function App(){
       <button ref={mapButton} aria-label={big?tr('Свернуть','Collapse'):tr('Раскрыть карту','Expand map')} onClick={()=>{expand(!big);highlight(-1);mapButton.current?.focus()}}>{big?<Minimize2/>:<Maximize2/>}</button>
     </div>
     <div className="line"><h2>{agree}</h2><button aria-label={helpTitle} onClick={()=>show('agreement')}><Info size={18}/></button>
-     <small>{diff(score.delta)} · {score.count}/{visible.length}</small></div>
-    <div className="strip">{hours.map(h=><button key={h.ts} aria-label={stamp(h)+' '+diff(spread(selected(h.wind)).delta)} aria-current={h===hour} onClick={()=>select(h.ts)}><i className={'level'+spread(selected(h.wind)).level}/></button>)}</div>
-    <div className="ticks">{['00','06','12','18','23'].map(x=><span key={x}>{x}</span>)}</div>
+     <small><strong className={'level'+score.vector.level}>{levels[score.vector.level]}</strong> · {score.vector.count}/{visible.length}</small></div>
+    {strip('vector')}{ticks}
+    <button className={styles.disclose} aria-expanded={expanded} aria-controls="spread-details" onClick={()=>setExpanded(!expanded)}>
+      {tr('Разброс по моделям','Model spread')}<ChevronDown size={18}/>
+    </button>
+    <div hidden={!expanded} id="spread-details" className={styles.breakdown}>
+      {expanded&&<>
+        <div><b>{labels.speed}</b><small>{score.speed.count>=2&&range(selected(speeds(hour)))+' '+unit}</small><strong>{diff('speed',score.speed.delta)}</strong></div>
+        {strip('speed')}
+        <div><b>{labels.direction}</b><small>{bearingRange()}</small><strong>{diff('direction',score.direction.delta)}</strong></div>
+        {strip('direction')}{ticks}
+      </>}
+    </div>
     {!big&&<div className="tabs">{[true,false].map(v=><button key={String(v)} aria-pressed={table===v} onClick={()=>tab(v)}>{v?tr('Таблица','Table'):tr('График','Chart')}</button>)}</div>}
     <div className={styles.filters} role="group" aria-label={tr('Модели прогноза','Forecast models')}>
       {names.map((name,i)=>{
@@ -239,7 +284,7 @@ function App(){
       <button disabled={!idx} aria-label={tr('Час назад','Previous hour')} onClick={()=>select(hours[idx-1].ts)}><ChevronLeft size={18}/></button>
       <strong>{stamp(hour)}</strong>
       <button disabled={idx===hours.length-1} aria-label={tr('Час вперёд','Next hour')} onClick={()=>select(hours[idx+1].ts)}><ChevronRight size={18}/></button>
-      {big?<span>{gap} {diff(score.delta)}</span>:<><span>{range(selected(speeds(hour)))} {unit}</span><span>{range(selected(hour.temp))} °C</span></>}
+      {big?<span>{labels.vector} · {diff('vector',score.vector.delta)}</span>:<><span>{range(selected(speeds(hour)))} {unit}</span><span>{range(selected(hour.temp))} °C</span></>}
     </div>
     {big&&<><small>{tr('Направление — откуда дует ветер','Direction — wind from')}</small>
       {names.map((name,i)=>visible.includes(i)&&<button className="model" key={name} aria-pressed={focus===i} onClick={()=>highlight(focus===i?-1:i)}>
