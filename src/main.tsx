@@ -86,6 +86,33 @@ function App(){
  const temp=tr('Температура','Temperature')
  const agree=tr('Согласованность','Agreement')
  const gap=tr('Разброс','Spread')
+ const helpTitle=tr('Что такое согласованность?','What is forecast agreement?')
+ const modelTitle=tr('Модели и точность прогноза','Models and forecast accuracy')
+ const modelHelp=<>
+   <p>{tr('WetFinger сравнивает три глобальные модели. Ветер прогнозируется на высоте 10 м, температура воздуха — на высоте 2 м. Скорость на графике не показывает порывы.','WetFinger compares three global models. Wind is forecast at 10 m above the surface and air temperature at 2 m. The wind chart does not show gusts.')}</p>
+   {[
+     ['ECMWF IFS 0.25°','ecmwf-api',tr('Европейский центр среднесрочных прогнозов погоды. В WetFinger используется сетка около 25 км. Исходные значения идут с шагом в три часа, между ними показаны расчётные значения.','European Centre for Medium-Range Weather Forecasts. WetFinger uses the roughly 25 km grid. Values between the three-hourly data points are interpolated.')],
+     ['GFS Global','gfs-api',tr('Модель NOAA, США. Шаг сетки для приземного ветра около 13 км. Сравните с другими моделями, когда начнётся усиление ветра и как долго оно продлится.','NOAA, United States. The near-surface wind grid is about 13 km. Compare when stronger winds start and how long they last across models.')],
+     ['ICON Global','dwd-api',tr('Модель метеослужбы Германии DWD. Шаг сетки около 11 км. Даже на такой сетке узкая бухта и открытая вода могут попасть в одну ячейку.','German Weather Service (DWD). Grid spacing is about 11 km. Even at this spacing, a sheltered bay and open water can share a grid cell.')]
+   ].map(([label,url,description],i)=><section key={url}>
+     <h2><span style={{color:colors[i]}}>●</span> {label}</h2>
+     <p>{description} <a href={'https://open-meteo.com/en/docs/'+url} target="_blank" rel="noopener noreferrer">{tr('Источник','Source')} ↗</a></p>
+   </section>)}
+   <h2>{tr('Какая модель точнее?','Which model is more accurate?')}</h2>
+   <p>{tr('Шаг сетки — расстояние между точками данных. Более мелкая сетка не гарантирует меньшую ошибку. У берега ветер зависит от рельефа и бриза. Чем дальше срок прогноза, тем больше обычно неопределённость.','Grid spacing is the distance between data points. A finer grid does not guarantee smaller errors. Terrain and sea breezes affect coastal winds. Uncertainty generally increases with lead time.')}</p>
+   <p>{tr('Точность проверяют по наблюдениям. Например, сравните прогнозы за сутки до старта с замерами на споте в тот же час. Повторите в разные дни. Если обещали 9 м/с, а измерили 6 м/с, ошибка по скорости — 3 м/с. Направление проверяйте отдельно.','Check forecasts against observations. Compare forecasts made 24 hours ahead with readings at the spot for the forecast hour. Repeat over several days. A forecast of 9 m/s and a reading of 6 m/s give an absolute speed error of 3 m/s. Check direction separately.')}</p>
+   <p>{tr('WetFinger не сверяет прогнозы с местной станцией. Согласованность показывает близость моделей друг к другу, а точность — к реальному ветру.','WetFinger does not verify forecasts against a local station. Agreement measures how close the models are to each other. Accuracy measures how close they are to the observed wind.')}</p>
+ </>
+ const help=<>
+   <p>{tr('Согласованность показывает, насколько близки прогнозы скорости ветра для одного спота и часа. Каждое деление полосы — один час.','Agreement shows how closely wind speed forecasts match at the same spot and time. Each segment represents one hour.')}</p>
+   <h2>{tr('Как читать полосу','Reading the strip')}</h2>
+   <p>{tr('Вычитаем самую низкую скорость из самой высокой. Чем меньше разница, тем выше согласованность.','We subtract the lowest speed from the highest. A smaller difference means closer agreement.')}</p>
+   {['— '+tr('Мало данных','Insufficient data'),'≤ '+diff(1),'> '+val(convert(1,scale))+' – '+diff(2),'> '+diff(2)].map((x,i)=><div key={i}><b className={'level'+i}>●</b> {x} {['',tr('· высокая','· high'),tr('· средняя','· moderate'),tr('· низкая','· low')][i]}</div>)}
+   <p>{tr('Например, при прогнозах','For example, with forecasts of')} {[7,8,9].map(v=>val(convert(v,scale))).join(' / ')} {unit} {tr('разброс составит','the spread is')} {diff(2)}.</p>
+   <h2>{tr('Что значит 2/3?','What does 2/3 mean?')}</h2>
+   <p>{tr('Из трёх включённых моделей прогноз есть у двух. Отключённые модели не учитываются. Для сравнения нужны хотя бы два прогноза.','Two of the three enabled models have data. Hidden models are excluded. At least two forecasts are needed for comparison.')}</p>
+   <p>{tr('Направление не влияет на цвет. Сравните стрелки на карте — они показывают, куда дует ветер. Даже при полном совпадении модели могут ошибаться. Проверяйте условия на месте.','Direction does not affect the color. Compare the arrows on the map, which point downwind. Even when all models agree, they can be wrong. Check local conditions.')}</p>
+ </>
  const isFav=favorites.some(s=>spot&&coords(s)===coords(spot))
  const score=hour&&spread(selected(hour.wind))
  function diff(v:Val){
@@ -154,13 +181,16 @@ function App(){
     <button className="primary" disabled={!valid||finding} onClick={()=>open({...draft,name:draft.name.trim()})}>{tr('Открыть прогноз','Open forecast')}</button>
     {!!favorites.length&&<h2>{tr('Избранное','Favorites')}</h2>}
     {favorites.map(f=><button className="favorite" key={coords(f)} onClick={()=>open(f)}><Star size={16}/>{title(f)}</button>)}
+  </>:panel==='agreement'||panel==='models'?<>
+    <h1>{panel==='models'?modelTitle:helpTitle}</h1>
+    {panel==='models'?modelHelp:help}
+    <button className="primary" onClick={()=>show('')}>{tr('Понятно','Got it')}</button>
   </>:panel==='settings'?<>
     <h1>{settings}</h1>{unitPicker}{mode}
     <p>{tr('Для озёр используйте ближайшую ячейку. На море модель может выбрать точку вдали от берега.','Use nearest for lakes. Sea mode may select a distant offshore cell.')}</p>
     <button className="primary" onClick={()=>{if(spot?.cell===draft.cell)show('');else open(draft)}}>{tr('Применить','Apply')}</button>
-    <h2>{agree}</h2>
-    <p>{tr('Разница максимальной и минимальной скорости. Совпадение прогнозов не гарантирует точность или безопасность. Стрелки указывают, куда дует ветер.','Maximum minus minimum speed. Agreement does not guarantee accuracy or safety. Arrows point downwind.')}</p>
-    {['— '+tr('Мало данных','Insufficient data'),'≤ '+diff(1),'> '+val(convert(1,scale))+' – '+diff(2),'> '+diff(2)].map((x,i)=><div key={i}><b className={'level'+i}>●</b> {x}</div>)}
+    <details className={styles.guide}><summary>{modelTitle}</summary>{modelHelp}</details>
+    <details className={styles.guide}><summary>{helpTitle}</summary>{help}</details>
     <h2>{tr('Данные','Data')}</h2>
     <p>{tr('Поиск названий — Open-Meteo / GeoNames. Геолокация запрашивается однократно по кнопке. Координаты передаются Open-Meteo, область карты — OpenStreetMap. Имена, избранное и прогнозы хранятся на устройстве. Очистка данных браузера удалит их.','Place searches use Open-Meteo / GeoNames. Location is requested once on tap. Coordinates go to Open-Meteo and the map area to OpenStreetMap. Names, favorites and forecasts are local. Clearing site data removes them.')}</p>
     <p>ECMWF IFS 0.25° · GFS Global · ICON Global</p>
@@ -181,7 +211,7 @@ function App(){
       <strong>{stamp(hour)}</strong>
       <button ref={mapButton} aria-label={big?tr('Свернуть','Collapse'):tr('Раскрыть карту','Expand map')} onClick={()=>{expand(!big);highlight(-1);mapButton.current?.focus()}}>{big?<Minimize2/>:<Maximize2/>}</button>
     </div>
-    <div className="line"><h2>{agree}</h2><button aria-label={settings+' · '+agree} onClick={()=>{edit(spot);show('settings')}}><Info size={16}/></button>
+    <div className="line"><h2>{agree}</h2><button aria-label={helpTitle} onClick={()=>show('agreement')}><Info size={18}/></button>
      <small>{diff(score.delta)} · {score.count}/{visible.length}</small></div>
     <div className="strip">{hours.map(h=><button key={h.ts} aria-label={stamp(h)+' '+diff(spread(selected(h.wind)).delta)} aria-current={h===hour} onClick={()=>select(h.ts)}><i className={'level'+spread(selected(h.wind)).level}/></button>)}</div>
     <div className="ticks">{['00','06','12','18','23'].map(x=><span key={x}>{x}</span>)}</div>
@@ -198,6 +228,7 @@ function App(){
           </span>{name}
         </button>
       })}
+      <button aria-label={modelTitle} onClick={()=>show('models')}><Info size={18}/></button>
     </div>
     {!big&&<>
       {table?<><h2>{wind}, {unit}</h2>{[hours.filter(h=>h.label<'12'),hours.filter(h=>h.label>='12')].flatMap(a=>a.length>12?[a.slice(0,12),a.slice(12)]:[a]).filter(a=>a.length).map(block)}</>:

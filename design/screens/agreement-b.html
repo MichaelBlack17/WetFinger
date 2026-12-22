@@ -1,0 +1,65 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WetFinger • Согласованность ветра</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#041323;color:#f5faff;font:15px/1.4 "Segoe UI",Arial,sans-serif}
+main{width:min(100%,1250px);margin:auto;padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+article{min-width:0}header{font-weight:600;font-size:19px;margin:0 0 12px 4px}header b{font:600 13px Arial;color:#50dbcb;margin-right:10px}
+section{position:relative;background:#061d34;overflow:hidden;border:1px solid #264660;border-radius:22px;aspect-ratio:390/852}
+.top,.rest{background:url('../../docs/webkit/chart390.png') no-repeat;background-size:100% auto;aspect-ratio:390/285}
+.rest{aspect-ratio:390/604;background-position:bottom}
+.panel{padding:0 12px 10px;background:#061d34}
+.row,summary,nav,footer{display:flex;align-items:center;justify-content:space-between}
+.row{height:42px;font-size:16px;font-weight:650;gap:7px}
+a,summary{cursor:pointer;color:inherit;text-decoration:none}
+.info{border:1.5px solid #afc8da;border-radius:50%;font:600 12px/16px Georgia;text-align:center;width:18px;color:#cfe1f2}
+.mark{margin-left:auto;color:#ffcb60;font-size:14px}
+small,nav,p,footer{color:#bbd2e5;font-size:13px;font-weight:400}
+.track{display:flex;gap:1px;margin:6px 0 4px;height:16px}
+i{flex:1;background:var(--c);position:relative}i:first-child{border-radius:4px 0 0 4px}i:last-child{border-radius:0 4px 4px 0}
+i:nth-child(15){outline:2px solid #fff;z-index:1}
+.panel>.track i:nth-child(15):before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:-9px;border:5px solid transparent;border-top-color:white}
+nav{font-size:11px;display:grid;grid-template-columns:repeat(24,1fr);text-align:center}nav>:nth-child(2){grid-column:7}nav>:nth-child(3){grid-column:13}nav>b{grid-column:15}nav>:nth-child(5){grid-column:19}nav>:last-child{grid-column:24}nav b{color:#fff}
+summary{font-size:14px;font-weight:600;color:#8cd6ff;padding:9px 0 3px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:5px}
+details[open] summary:after{transform:rotate(225deg)}
+.detail{margin:8px 0 2px;border-top:1px solid #2c516a}
+.detail .row{height:32px;font-size:14px}
+.detail .track{height:10px;margin:3px 0 5px}
+.detail strong{font-size:15px}
+aside{position:absolute;inset:0;background:#010914af;display:flex;align-items:end;z-index:3}
+.sheet{width:100%;padding:14px 19px 22px;background:#0d2b45;border-radius:23px 23px 0 0;border-top:1px solid #456581}
+h2{font-size:19px;margin:5px 0 10px}h3{font-size:15px;margin:14px 0 2px}p{font-size:14px;line-height:1.42;margin:4px 0}
+.close{float:right;font-size:25px}footer{margin-top:5px}
+.scale{height:9px;display:flex;gap:3px;margin-top:12px}
+.note{padding:11px;background:#123957;border-left:3px solid #5ccdc6;border-radius:5px;margin:16px 0}
+.ok{display:block;text-align:center;background:#cc0d29;border-radius:10px;padding:11px;font-weight:600}
+@media(max-width:1150px){main{grid-template-columns:min(390px,100%);justify-content:center;padding:10px}section{min-height:830px}.sheet{padding:13px}}
+</style>
+<main></main>
+<script>
+const colors=['#35c58f','#a2d662','#ffbf44','#fa8846','#ec5161']
+const track=s=>'<div class="track">'+[...s].map(k=>'<i style="--c:'+colors[k]+'"></i>').join('')+'</div>'
+const ticks='<nav><span>00</span><span>06</span><span>12</span><b>14</b><span>18</span><span>23</span></nav>'
+const help=`<aside><div class="sheet"><a class="close" href="#screen2" aria-label="Закрыть">×</a>
+<h2>Что такое согласованность?</h2>
+<p>Она показывает, насколько похожи прогнозы ветра в одном месте на один и тот же час. Учитываются только включённые модели.</p>
+<h3>Как читать полосу</h3>
+<p>Каждое деление — один час. Сравниваем и скорость, и направление ветра. Чем ближе стрелки по длине и углу, тем выше согласованность.</p>
+<div class="scale">${colors.map(c=>'<i style="--c:'+c+'"></i>').join('')}</div>
+<footer>Высокая<span>Средняя</span>Низкая</footer>
+<h3>Пример на 14:00</h3>
+<p><b>Скорость.</b> Модели дают 7, 8 и 9 м/с. Разница между максимумом и минимумом — 2 м/с.</p>
+<p><b>Направление.</b> Ветер от 260° до 290°. Наибольший угол между стрелками — 30°.</p>
+<h3>Что значит 3/3?</h3>
+<p>Есть прогнозы всех трёх выбранных моделей. Если прогноз есть только у одной модели или данных нет, деление серое.</p>
+<p class="note">Даже полное совпадение прогнозов не гарантирует точность. Проверяйте условия на месте.</p>
+<a class="ok" href="#screen2">Понятно</a></div></aside>`
+document.querySelector('main').innerHTML=['Общий прогноз','Детали на 14:00','Справка'].map((t,j)=>`<article id="screen${j+1}"><header><b>0${j+1}</b>${t}</header><section><div class="top"></div>
+<div class="panel"><div class="row">Согласованность<a class="info" href="#screen3">i</a><span class="mark">Средняя</span><small>3/3</small></div>
+${track('001112233210012233443210')}${ticks}
+<details ${j?'open':''}><summary>Разброс по моделям</summary>
+<div class="detail"><div class="row">Скорость <small>7–9 м/с</small><strong style="margin-left:auto">2 м/с</strong></div>${track('001111222110012222333210')}
+<div class="row">Направление <small>260–290°</small><strong style="margin-left:auto">30°</strong></div>${track('000012233210011233443110')}${ticks}</div>
+</details></div><div class="rest"></div>${j===2?help:''}</section></article>`).join('')
+</script></html>
