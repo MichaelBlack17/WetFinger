@@ -1,3 +1,4 @@
+import {useAppInfo} from './Updates.tsx'
 import {Install} from './Install.tsx'
 import {Planner} from './Planner.tsx'
 import {useEffect,useRef,useState,lazy,Suspense} from 'react'
@@ -20,6 +21,7 @@ function remembered():Spot|null {
 function App(){
  const [lang,setLang]=useState(()=>language(local('lang'),navigator.language))
  const ru=lang==='ru'
+ const appInfo=useAppInfo(ru)
  const tr=(r:string,en:string)=>ru?r:en
  const [spot,setSpot]=useState(remembered)
  const [draft,setDraft]=useState(spot??example)
@@ -201,6 +203,7 @@ function App(){
     {panel?translations:<button aria-label={settings} onClick={()=>{edit(spot??example);show('settings')}}><Settings/></button>}
     {panel&&spot&&<button aria-label={tr('Закрыть','Close')} onClick={()=>show('')}><X/></button>}
   </header>
+  {appInfo.ui}
   <Install ru={ru} panel={panel}/>
   {storageError&&<aside>{tr('Хранилище недоступно. Данные только в памяти.','Storage unavailable. Using memory only.')}</aside>}
   {spot&&<Planner key={coords(spot)} id={coords(spot)} title={title(spot)} data={data} visible={visible} online={state.online} busy={state.busy} error={!!state.error}
@@ -229,6 +232,7 @@ function App(){
     <h1>{settings}</h1>{unitPicker}{mode}
     <p>{tr('Для озёр используйте ближайшую ячейку. На море модель может выбрать точку вдали от берега.','Use nearest for lakes. Sea mode may select a distant offshore cell.')}</p>
     <button className="primary" onClick={()=>{if(spot?.cell===draft.cell)show('');else open(draft)}}>{tr('Применить','Apply')}</button>
+    {appInfo.button}
     <details className={styles.guide}><summary>{modelTitle}</summary>{modelHelp}</details>
     <details className={styles.guide}><summary>{helpTitle}</summary>{help}</details>
     <h2>{tr('Данные','Data')}</h2>

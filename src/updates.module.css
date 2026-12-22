@@ -1,0 +1,14 @@
+.root .dialog{width:min(390px,calc(100% - 24px));max-height:85dvh;border:1px solid #39617d;border-radius:16px;background:#0b253e;color:#eef8ff;padding:0 16px 18px;font:15px/1.45 system-ui,sans-serif}
+.dialog::backdrop{background:#010a15cf}
+.dialog .heading,.actions,.update strong{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dialog .heading{position:sticky;top:0;justify-content:space-between;background:#0b253e;padding:8px 0;border-bottom:1px solid #375571}
+.dialog .heading h2{font-size:19px}
+.dialog .heading button{width:36px}
+.dialog article{padding-top:12px;border-top:1px solid #34516a}
+.dialog article p{margin:5px 0 14px;font-size:14px}
+.dialog .link,.dialog a,.dialog article strong{color:#74ead7}
+.dialog .link{margin:6px 0}
+.root .update{margin:9px 0;border-radius:12px;border:1px solid #30766f;background:#0d3547;color:#9cf4df;padding:10px;font-size:14px}
+.actions{margin-top:7px;justify-content:space-between}
+.update .actions button{font-size:14px;padding:2px 4px;min-height:40px}
+.update .actions button.primary{padding:4px 10px;border-radius:8px;background:#63e8ce;color:#032139;font-weight:bold;flex:auto}

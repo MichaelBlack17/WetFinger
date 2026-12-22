@@ -1,0 +1,12 @@
+[
+  {"version":"1.0.0-rc.10","ru":"Обновления загружаются автоматически. Вы выбираете момент перезапуска. В настройках появились проверка версии и история изменений.","en":"Updates download automatically. Choose when to restart. Settings now includes update checks and release notes."},
+  {"version":"1.0.0-rc.9","ru":"Добавили установку с главного экрана и из настроек, а также инструкции для Safari.","en":"Added installation from the home screen and settings, plus instructions for Safari."},
+  {"version":"1.0.0-rc.8","ru":"Добавили порывы ветра, окна катания, личный комплект и оповещения в активном приложении.","en":"Added gusts, ride windows, personal gear and alerts while the app is open."},
+  {"version":"1.0.0-rc.7","ru":"Убрали демонстрационные кнопки из выбора спота. Избранное сохранили.","en":"Removed sample spot buttons while keeping your favorites."},
+  {"version":"1.0.0-rc.6","ru":"Согласованность учитывает скорость и направление. Добавили две подробные полосы.","en":"Agreement now includes speed and direction, with two detailed strips."},
+  {"version":"1.0.0-rc.5","ru":"Добавили справку о согласованности и точности моделей.","en":"Added guides to agreement and model accuracy."},
+  {"version":"1.0.0-rc.4","ru":"При вводе названия спота появляются подсказки.","en":"Added suggestions while typing a spot name."},
+  {"version":"1.0.0-rc.3","ru":"Добавили переключатели видимости моделей.","en":"Added controls to show and hide forecast models."},
+  {"version":"1.0.0-rc.2","ru":"Добавили геолокацию, поиск мест и ввод координат и ссылок на карты.","en":"Added geolocation, place search, coordinates and map links."},
+  {"version":"1.0.0-rc.1","ru":"Первая сборка с картой, таблицей, графиками и избранными спотами.","en":"First build with a map, table, charts and favorite spots."}
+]
