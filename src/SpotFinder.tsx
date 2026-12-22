@@ -16,15 +16,37 @@ export function SpotFinder({ru,onPoint,onBusy}:Props){
   const [link,setLink]=useState('')
   const [busy,setBusy]=useState<'gps'|'search'|null>(null)
   const pending=useRef<AbortController|null>(null)
+  const timer=useRef<number|undefined>(undefined)
+  const finder=useRef<HTMLElement>(null)
+  const [active,setActive]=useState(-1)
   const input=useRef<HTMLInputElement>(null)
   const label=tr('Название, координаты или ссылка','Place, coordinates or link')
-  useEffect(()=>()=>{pending.current?.abort();onBusy(false)},[onBusy])
+  useEffect(()=>()=>{
+    clearTimeout(timer.current)
+    pending.current?.abort()
+    onBusy(false)
+  },[onBusy])
+  useEffect(()=>{
+    function dismiss(e:Event){
+      if(finder.current?.contains(e.target as Node))return
+      if(timer.current!==undefined||busy==='search'||results.length)reset()
+    }
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('focusin',dismiss)
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss)
+      document.removeEventListener('focusin',dismiss)
+    }
+  },[busy,results])
   function finish(){
     setBusy(null)
     onBusy(false)
   }
   function reset(){
+    clearTimeout(timer.current)
+    timer.current=undefined
     pending.current?.abort()
+    setActive(-1)
     setResults([])
     setLink('')
     setMessage('')
@@ -64,9 +86,18 @@ export function SpotFinder({ru,onPoint,onBusy}:Props){
       },err=>fail(err.code),{enableHighAccuracy:true,timeout:15000,maximumAge:0})
     }catch{fail(2)}
   }
-  async function submit(){
+  function change(value:string){
     reset()
-    input.current?.blur()
+    setQuery(value)
+    const parsed=parseInput(value)
+    if(parsed.kind==='place'&&parsed.text.length>=3&&/\p{L}/u.test(parsed.text)&&!/[/:@°]/.test(parsed.text)){
+      timer.current=window.setTimeout(()=>void lookup(parsed.text),350)
+    }
+  }
+  function selectPlace(p:Place){choose(p,p.name.slice(0,60),12)}
+  function submit(){
+    if(results[active])return selectPlace(results[active])
+    reset()
     const parsed=parseInput(query)
     if(parsed.kind==='point'||parsed.kind==='center'){
       choose(parsed.point)
@@ -82,9 +113,12 @@ export function SpotFinder({ru,onPoint,onBusy}:Props){
       setMessage(parsed.kind==='unsupported'?tr('Используйте ссылку Яндекс Карт или Google Maps.','Use a Yandex Maps or Google Maps link.'):tr('Проверьте название или координаты. Пример: 28.476, 34.506','Check the name or coordinates. Example: 28.476, 34.506'))
       return
     }
+    void lookup(parsed.text)
+  }
+  async function lookup(text:string){
     const signal=start('search')
     try{
-      const list=await searchPlaces(parsed.text,ru?'ru':'en',signal)
+      const list=await searchPlaces(text,ru?'ru':'en',signal)
       if(signal.aborted)return
       setResults(list)
       if(!list.length)setMessage(tr('Совпадений нет. Попробуйте ближайший город или координаты.','No matches. Try a nearby town or coordinates.'))
@@ -92,19 +126,35 @@ export function SpotFinder({ru,onPoint,onBusy}:Props){
       if(!signal.aborted)setMessage(tr('Поиск недоступен. Проверьте сеть или введите координаты.','Search unavailable. Check your connection or enter coordinates.'))
     }finally{if(!signal.aborted)finish()}
   }
-  return <section className={styles.finder}>
-    <form role="search" onSubmit={e=>{e.preventDefault();void submit()}}>
+  return <section ref={finder} className={styles.finder}>
+    <div className={styles.box}>
+    <form role="search" onSubmit={e=>{e.preventDefault();submit()}}>
       <input ref={input} aria-label={label} placeholder={label} value={query} enterKeyHint="search" autoComplete="off" maxLength={8192}
-        onChange={e=>{reset();setQuery(e.target.value)}}/>
+        role="combobox" aria-autocomplete="list" aria-expanded={!!results.length}
+        aria-controls={results.length?'places':undefined} aria-activedescendant={active>=0?'place-'+active:undefined}
+        onChange={e=>change(e.target.value)}
+        onKeyDown={e=>{
+          if(e.nativeEvent.isComposing)return
+          if(e.key==='Escape'){e.preventDefault();reset();return}
+          if(!results.length||!['ArrowDown','ArrowUp'].includes(e.key))return
+          e.preventDefault()
+          const next=e.key==='ArrowDown'?(active+1)%results.length:active<=0?results.length-1:active-1
+          setActive(next)
+          document.getElementById('place-'+next)?.scrollIntoView({block:'nearest'})
+        }}/>
       {query&&<button type="button" aria-label={tr('Очистить','Clear')} onClick={()=>{reset();setQuery('');input.current?.focus()}}><X size={17}/></button>}
       <button type="submit" disabled={!query.trim()||!!busy} aria-label={tr('Найти','Search')}><Search size={20}/></button>
     </form>
+    {results.length>0&&<div className={styles.list}>
+      <div id="places" role="listbox" aria-label={tr('Места','Places')}>
+        {results.map((p,i)=><button key={i} id={'place-'+i} role="option" aria-selected={active===i} tabIndex={-1}
+          onClick={()=>selectPlace(p)}><MapPin size={17}/><span>{p.name}<small>{p.region} · {p.lat.toFixed(4)}, {p.lon.toFixed(4)}</small></span></button>)}
+      </div>
+      <small>Open-Meteo · GeoNames</small>
+    </div>}
+    </div>
     <button className={styles.locate} onClick={busy?reset:locate}><LocateFixed size={18}/>{busy?tr('Отменить','Cancel'):tr('Моё местоположение','My location')}</button>
     <div role="status">{busy==='gps'?tr('Определяем координаты…','Locating…'):busy==='search'?tr('Ищем…','Searching…'):message}</div>
     {link&&<a href={link} target="_blank" rel="noopener noreferrer">{tr('Открыть в картах ↗','Open in maps ↗')}</a>}
-    {results.length>0&&<div className={styles.list}>
-      {results.map((p,i)=><button key={i} onClick={()=>choose(p,p.name.slice(0,60),12)}><MapPin size={17}/><span>{p.name}<small>{p.region} · {p.lat.toFixed(4)}, {p.lon.toFixed(4)}</small></span></button>)}
-      <small>Open-Meteo · GeoNames</small>
-    </div>}
   </section>
 }

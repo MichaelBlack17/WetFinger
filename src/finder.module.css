@@ -8,7 +8,11 @@
 .finder button.locate {margin-top:7px;width:100%;min-height:42px;border-radius:10px;background:#103451;color:#d4edff;font-size:15px;font-weight:600}
 .locate svg,.list svg {color:#56e6ce;flex-shrink:0}
 .finder [role=status]:not(:empty) {margin:8px 0;color:#ffdd91;font-size:14px}
-.list {max-height:215px;overflow-y:auto;overscroll-behavior:contain}
-.list button {width:100%;text-align:left;justify-content:flex-start;padding:9px 5px;border-bottom:1px solid #35536b}
+.box {position:relative;z-index:3}
+.list {position:absolute;inset:calc(100% + 4px) 0 auto;max-height:min(260px,45dvh);overflow-y:auto;scroll-padding-bottom:28px;overscroll-behavior:contain;background:#0d2b45;border:1px solid #466982;border-radius:12px;box-shadow:0 10px 24px #020e1dcc}
+.list>small {position:sticky;bottom:0;background:#0d2b45;padding:5px 10px;text-align:right}
+.list button[aria-selected=true],.list button:hover {background:#164562}
+.list span {overflow-wrap:anywhere}
+.finder .list button {width:100%;min-height:54px;text-align:left;justify-content:flex-start;padding:8px 12px;border-bottom:1px solid #35536b}
 .list small {display:block}
 .list button:active {background:#103451}
