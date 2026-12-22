@@ -1,3 +1,4 @@
+import {Planner} from './Planner.tsx'
 import {useEffect,useRef,useState,lazy,Suspense} from 'react'
 import {SpotFinder} from './SpotFinder.tsx'
 import {createRoot} from 'react-dom/client'
@@ -63,7 +64,10 @@ function App(){
  const hour=hours[idx]
  const [scale,setScale]=useState<Unit>(()=>local('unit')==='kn'?'kn':local('unit')==='kmh'?'kmh':'ms')
  const unit=scale==='kn'?tr('уз','kn'):scale==='kmh'?tr('км/ч','km/h'):tr('м/с','m/s')
- const speeds=(h:Hour)=>h.wind.map(v=>convert(v,scale))
+ const [gusts,setGusts]=useState(local('gusts')==='true')
+ const gustLabel=tr('Порывы','Gusts')
+ const speeds=(h:Hour,peak=false)=>(peak?h.gust??[null,null,null]:h.wind).map(v=>convert(v,scale))
+ const series=gusts?hours.map(h=>({...h,wind:h.gust??[null,null,null]})):hours
  const unitPicker=<label>{tr('Скорость ветра','Wind speed')}
  <select aria-label={tr('Скорость ветра','Wind speed')} value={scale} onChange={e=>{setScale(e.target.value as Unit);save('unit',e.target.value)}}>
   <option value="ms">{tr('Метры в секунду · м/с','Metres per second · m/s')}</option>
@@ -90,7 +94,7 @@ function App(){
  const helpTitle=tr('Что такое согласованность?','What is forecast agreement?')
  const modelTitle=tr('Модели и точность прогноза','Models and forecast accuracy')
  const modelHelp=<>
-   <p>{tr('WetFinger сравнивает три глобальные модели. Ветер прогнозируется на высоте 10 м, температура воздуха — на высоте 2 м. Скорость на графике не показывает порывы.','WetFinger compares three global models. Wind is forecast at 10 m above the surface and air temperature at 2 m. The wind chart does not show gusts.')}</p>
+   <p>{tr('WetFinger сравнивает три глобальные модели. Ветер прогнозируется на высоте 10 м, температура воздуха — на высоте 2 м. Для порывов выберите отдельный режим графика.','WetFinger compares three global models. Wind is forecast at 10 m above the surface and air temperature at 2 m. Use the separate gust view to display gusts.')}</p>
    {[
      ['ECMWF IFS 0.25°','ecmwf-api',tr('Европейский центр среднесрочных прогнозов погоды. В WetFinger используется сетка около 25 км. Исходные значения идут с шагом в три часа, между ними показаны расчётные значения.','European Centre for Medium-Range Weather Forecasts. WetFinger uses the roughly 25 km grid. Values between the three-hourly data points are interpolated.')],
      ['GFS Global','gfs-api',tr('Модель NOAA, США. Шаг сетки для приземного ветра около 13 км. Сравните с другими моделями, когда начнётся усиление ветра и как долго оно продлится.','NOAA, United States. The near-surface wind grid is about 13 km. Compare when stronger winds start and how long they last across models.')],
@@ -183,12 +187,12 @@ function App(){
  const valid=finite(draft.lat)&&finite(draft.lon)&&Math.abs(draft.lat)<=90&&Math.abs(draft.lon)<=180
  const dayLabel=hour&&(hour.date===today?tr('Сегодня','Today'):new Intl.DateTimeFormat(lang,{timeZone:data?.zone,day:'numeric',month:'short',weekday:'short'}).format(hour.ts*1000))
  function legend(field:'wind'|'temp'){
-   return <div className="legend">{names.map((name,i)=>visible.includes(i)&&<span key={name}><b style={{color:colors[i]}}>●</b> {name} <strong>{val(field==='wind'?speeds(hour)[i]:hour.temp[i])}</strong></span>)}</div>
+   return <div className="legend">{names.map((name,i)=>visible.includes(i)&&<span key={name}><b style={{color:colors[i]}}>●</b> {name} <strong>{val(field==='wind'?speeds(hour,gusts)[i]:hour.temp[i])}</strong></span>)}</div>
  }
  function block(row:Hour[]){
    return <table key={row[0].ts}><thead><tr><th></th>{row.map(h=><th key={h.ts} className={h===hour?'sel':''}><button aria-label={stamp(h)} onClick={()=>select(h.ts)}>{h.label.slice(0,2)}{stamp(h)!==h.label&&<small style={{display:'block',fontSize:8}}>{h.offset.replace('GMT','')}</small>}</button></th>)}</tr></thead>
     <tbody>{names.map((name,i)=>visible.includes(i)&&<tr key={name}><th scope="row"><b style={{color:colors[i]}}>●</b> {name}</th>
-      {row.map(h=><td key={h.ts} className={h===hour?'sel':''}><button aria-label={name+' '+stamp(h)+' '+val(speeds(h)[i])} onClick={()=>select(h.ts)}>{val(speeds(h)[i])}</button></td>)}
+      {row.map(h=><td key={h.ts} className={h===hour?'sel':''}><button aria-label={name+' '+stamp(h)+' '+val(speeds(h,gusts)[i])} onClick={()=>select(h.ts)}>{val(speeds(h,gusts)[i])}</button></td>)}
     </tr>)}</tbody></table>
  }
  return <main className={styles.page}>
@@ -197,7 +201,9 @@ function App(){
     {panel&&spot&&<button aria-label={tr('Закрыть','Close')} onClick={()=>show('')}><X/></button>}
   </header>
   {storageError&&<aside>{tr('Хранилище недоступно. Данные только в памяти.','Storage unavailable. Using memory only.')}</aside>}
-  {panel==='pick'?<>
+  {spot&&<Planner key={coords(spot)} id={coords(spot)} title={title(spot)} data={data} visible={visible} online={state.online} busy={state.busy} error={!!state.error}
+    refresh={state.refresh} ru={ru} unit={unit} scale={scale} panel={panel} show={show} go={ts=>{select(ts);show('');expand(false)}}/>}
+  {['ride','gear','alerts'].includes(panel)?null:panel==='pick'?<>
     <h1>{choose}</h1>
     <SpotFinder key={finderVersion+lang} ru={ru} onBusy={setFinding} onPoint={(p,name,zoom)=>{
       setDraft(prev=>({...prev,lat:p.lat,lon:p.lon,name}))
@@ -273,15 +279,18 @@ function App(){
       <button aria-label={modelTitle} onClick={()=>show('models')}><Info size={18}/></button>
     </div>
     {!big&&<>
-      {table?<><h2>{wind}, {unit}</h2>{[hours.filter(h=>h.label<'12'),hours.filter(h=>h.label>='12')].flatMap(a=>a.length>12?[a.slice(0,12),a.slice(12)]:[a]).filter(a=>a.length).map(block)}</>:
-      (['wind','temp'] as const).map(k=><section key={k}><div className="line"><h2>{k==='wind'?wind+', '+unit:temp+', °C'}</h2>{legend(k)}</div>
-       <Suspense fallback={<div className="plot"/>}><Chart visible={visible} scale={scale} hours={hours} index={idx} field={k} label={k==='wind'?wind:temp} onChange={i=>select(hours[i].ts)}/></Suspense></section>)}
+      <div className={styles.mode}>{[wind,gustLabel].map((name,i)=><button key={name} aria-pressed={gusts===!!i} onClick={()=>{setGusts(!!i);save('gusts',String(!!i))}}>{name}</button>)}
+        <small>{gusts?tr('Макс. за предыдущий час','Previous hour max'):tr('Порывы','Gusts')+' '+range(selected(speeds(hour,true)))+' '+unit}</small>
+      </div>
+      {table?<><h2>{gusts?gustLabel:wind}, {unit}</h2>{[hours.filter(h=>h.label<'12'),hours.filter(h=>h.label>='12')].flatMap(a=>a.length>12?[a.slice(0,12),a.slice(12)]:[a]).filter(a=>a.length).map(block)}</>:
+      (['wind','temp'] as const).map(k=><section key={k}><div className="line"><h2>{k==='wind'?(gusts?gustLabel:wind)+', '+unit:temp+', °C'}</h2>{legend(k)}</div>
+       <Suspense fallback={<div className="plot"/>}><Chart visible={visible} scale={scale} hours={k==='wind'?series:hours} index={idx} field={k} label={k==='wind'?(gusts?gustLabel:wind):temp} onChange={i=>select(hours[i].ts)}/></Suspense></section>)}
     </>}
     <div className="summary">
       <button disabled={!idx} aria-label={tr('Час назад','Previous hour')} onClick={()=>select(hours[idx-1].ts)}><ChevronLeft size={18}/></button>
       <strong>{stamp(hour)}</strong>
       <button disabled={idx===hours.length-1} aria-label={tr('Час вперёд','Next hour')} onClick={()=>select(hours[idx+1].ts)}><ChevronRight size={18}/></button>
-      {big?<span>{labels.vector} · {diff('vector',score.vector.delta)}</span>:<><span>{range(selected(speeds(hour)))} {unit}</span><span>{range(selected(hour.temp))} °C</span></>}
+      {big?<span>{labels.vector} · {diff('vector',score.vector.delta)}</span>:<><span>{gusts?gustLabel+' ':''}{range(selected(speeds(hour,gusts)))} {unit}</span><span>{range(selected(hour.temp))} °C</span></>}
     </div>
     {big&&<><small>{tr('Направление — откуда дует ветер','Direction — wind from')}</small>
       {names.map((name,i)=>visible.includes(i)&&<button className="model" key={name} aria-pressed={focus===i} onClick={()=>highlight(focus===i?-1:i)}>

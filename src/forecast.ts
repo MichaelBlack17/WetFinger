@@ -1,7 +1,7 @@
 import {fields, models, forecastUrl, type Cell} from './api.ts'
 export type Spot = {lat:number; lon:number; name:string; cell:Cell}
 export type Val = number|null
-export type Hour = {ts:number; date:string; label:string; offset:string; wind:Val[]; dir:Val[]; temp:Val[]}
+export type Hour = {ts:number; date:string; label:string; offset:string; wind:Val[]; dir:Val[]; temp:Val[]; gust:Val[]; daylight:Val[]}
 export type Snapshot = {zone:string; loaded:number; days:Hour[][]}
 export const names=['ECMWF','GFS','ICON']
 export const colors=['#ff575c','#579aff','#40e5c4']
@@ -21,10 +21,10 @@ export function normalize(data:any,now=Date.now()):Snapshot{
   const h=data?.hourly, times:unknown[]=h?.time
   if(!Array.isArray(times)||!times.length||!times.every(finite))throw Error('time')
   const lookup=new Map(times.map((t,i)=>[t,i]))
-  const units=['m/s','°','°C']
+  const units=['m/s','°','°C','m/s','']
   const rows=fields.map((field,j)=>models.map(m=>{
     const k=field+'_'+m, a=h[k]
-    return Array.isArray(a)&&a.length===times.length&&data.hourly_units?.[k]===units[j]?a:[]
+    return Array.isArray(a)&&a.length===times.length&&(field==='is_day'||data.hourly_units?.[k]===units[j])?a:[]
   }))
   const today=local(now/1000).date
   const days=new Map<string,Hour[]>()
@@ -40,11 +40,11 @@ export function normalize(data:any,now=Date.now()):Snapshot{
       days.set(stamp.date,[])
     }
     const idx=lookup.get(ts)??-1
-    const [wind,dir,temp]=rows.map((row,j)=>row.map(a=>{
+    const [wind,dir,temp,gust,daylight]=rows.map((row,j)=>row.map(a=>{
       const v=a[idx]
       return finite(v)&&(j===2||v>=0)&&(j!==1||v<=360)?v:null
     }))
-    days.get(stamp.date)!.push({ts,...stamp,wind,dir,temp})
+    days.get(stamp.date)!.push({ts,...stamp,wind,dir,temp,gust,daylight})
   }
   const result=[...days.values()]
   if(!result.flat().some(x=>x.wind.some(finite)||x.temp.some(finite))) throw Error('empty')

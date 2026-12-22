@@ -1,5 +1,5 @@
 export const models = ['ecmwf_ifs025','gfs_global','icon_global'] as const
-export const fields = ['wind_speed_10m','wind_direction_10m','temperature_2m'] as const
+export const fields = ['wind_speed_10m','wind_direction_10m','temperature_2m','wind_gusts_10m','is_day'] as const
 export const spots = {
   dahab: [28.476, 34.506],
   lake: [56.76, 38.8]

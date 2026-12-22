@@ -1,0 +1,16 @@
+.planner{overflow-wrap:anywhere}
+.planner .nav{display:flex;align-items:center;gap:4px;padding-block:6px;border-bottom:1px solid #264660}
+.planner .nav button{flex:1 1 auto;border-radius:8px;font-size:clamp(12px,3.5vw,14px);color:#c8e3f7;min-height:38px;gap:4px}
+.planner .nav button[aria-pressed=true]{background:#11435a;color:#70efda}
+.planner button.banner,.planner button.session,.card{border:1px solid #326477;background:#0b3044;width:100%;margin-top:9px;border-radius:12px;padding:12px;text-align:left}
+.planner button.banner{justify-content:space-between;color:#69f1d0}
+.planner button.session{display:flex;align-items:flex-start;flex-direction:column;color:#75efda}
+.planner button.session span{color:white;font-size:14px}
+.planner small{display:block;margin-top:3px}
+.planner button{color:#8edbff;font-size:14px}
+.planner .card button{margin:5px 16px 0 0}
+.planner button:global(.primary){background:#10465c;color:white;border:1px solid #35748c}
+.planner form{margin:8px 0}
+.planner .check{display:flex;align-items:center;gap:8px}
+.planner .check input{width:20px;height:20px;accent-color:#36d4b8}
+.planner label input,.planner label select{font-size:16px}

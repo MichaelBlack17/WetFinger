@@ -29,8 +29,8 @@ function fixture(){
  const hourly={time},hourly_units={}
  models.forEach((m,k)=>fields.forEach((f,j)=>{
    const key=f+'_'+m
-   hourly_units[key]=['m/s','°','°C'][j]
-   hourly[key]=time.map((_,i)=>j===1?[260,260,290][k]:i===5&&k===1?null:
+   hourly_units[key]=['m/s','°','°C','m/s',''][j]
+   hourly[key]=time.map((_,i)=>j===4?+(i%24>=6&&i%24<19):j===3?13+k:j===1?[260,260,290][k]:i===5&&k===1?null:
      j===0?(i===0?12.5:[8,7,9][k]+Math.round(3*Math.sin((i-14)*Math.PI/12))):[25,24,25][k]+Math.round(2*Math.sin((i-14)*Math.PI/12)))
  }))
  return {timezone:'UTC',hourly,hourly_units}
@@ -124,6 +124,13 @@ if(live){
  assert.equal(await btn('Favorite').getAttribute('aria-pressed'),'false')
  await click('Favorite')
  await click('Table');await click('14:00')
+ await click('Gusts')
+ assert.deepEqual(await page.locator('td.sel').allTextContents(),['13','14','15'])
+ await click('Chart')
+ await page.getByRole('slider',{name:'Gusts'}).waitFor()
+ assert.match(await page.locator('.legend').first().innerText(),/15/)
+ await click('Table')
+ await click('Wind')
  await click('Model spread')
  const metric=m=>page.locator('[data-metric="'+m+'"]')
  assert.equal(await page.locator('.strip button').count(),72)
@@ -250,6 +257,54 @@ if(live){
  assert.equal(await page.getByLabel('Wind speed').inputValue(),'kn')
  await page.getByLabel('Wind speed').selectOption('ms')
  await click('RU');await click('Применить')
+ await click('14:00')
+ await click('Порывы')
+ await shot('gusts')
+ await click('Ветер')
+ await click('Мой комплект')
+ await click('Добавить снаряжение')
+ const fill=async values=>{for(const [k,v] of Object.entries(values))await page.locator('form [name='+k+']').fill(String(v))}
+ await fill({name:'Test kite',size:10,min:1,max:19})
+ await click('Сохранить')
+ await page.getByText(/Test kite/).waitFor()
+ await shot('gear')
+ await click('Окна')
+ await fill({min:1,max:18,peak:19})
+ await click('Сохранить и найти окна')
+ await page.getByRole('button',{name:/Test kite/}).first().waitFor()
+ await shot('ride')
+ await click('Уведомления')
+ await page.getByLabel('Сообщить в приложении').selectOption('48')
+ await shot('alerts')
+ if(!safari){
+   await page.evaluate(()=>{
+     window.deliveries=0
+     Object.defineProperty(window,'Notification',{configurable:true,value:{permission:'denied',requestPermission:async()=>window.Notification.permission}})
+     ServiceWorkerRegistration.prototype.showNotification=async function(_,opts){
+       if(!opts.body.includes('порывы'))throw Error('missing gusts')
+       window.deliveries++
+     }
+   })
+   await click('Включить системные уведомления')
+   await page.getByText(/Системные уведомления недоступны/).waitFor()
+   await page.evaluate(()=>window.Notification.permission='granted')
+   await click('Включить системные уведомления')
+   await page.waitForFunction(()=>window.deliveries===1)
+   await click('Отключить системные уведомления')
+   await click('Включить системные уведомления')
+   await btn('Отключить системные уведомления').waitFor()
+   assert.equal(await page.evaluate(()=>window.deliveries),1)
+   await click('Отключить системные уведомления')
+ }
+ await click('К прогнозу')
+ await page.locator('[aria-live=polite]').first().waitFor()
+ await page.reload()
+ await click('Окно катания')
+ await page.getByRole('button',{name:/Test kite/}).first().click()
+ await click('Уведомления о ветре')
+ assert.equal(await page.getByLabel('Сообщить в приложении').inputValue(),'48')
+ await page.getByLabel('Сообщить в приложении').selectOption('0')
+ await click('К прогнозу')
  await click('14:00')
  for (const width of [360,390,430]){
    await page.setViewportSize({width,height:844})

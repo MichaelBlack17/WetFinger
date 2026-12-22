@@ -40,7 +40,7 @@ export function useForecast(spot:Spot|null,onFail:()=>void){
       let data=memory.get(id)
       if(!data)try{data=await read<Snapshot>(id)}catch{onFail()}
       if(!active())return
-      if(!online||(manual!==id&&data&&!stale(data.loaded))){
+      if(!online||(manual!==id&&data&&!stale(data.loaded)&&data.days[0]?.[0]?.gust)){
         set({id,data,busy:false})
         return
       }

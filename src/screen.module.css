@@ -88,3 +88,7 @@
 .scale{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 3px;text-align:right;font-size:clamp(11px,3vw,14px)}
 .scale div{display:contents}
 .scale strong,.scale>span:first-child{text-align:left}
+.mode{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.page .mode button{min-height:32px;border-radius:8px;font-size:14px;padding:0 10px;color:#bad7eb}
+.page .mode button[aria-pressed=true]{background:#16485d;color:#6ff4db;font-weight:650}
+.mode small{margin-left:auto}
