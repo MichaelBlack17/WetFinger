@@ -1,3 +1,4 @@
+import {Install} from './Install.tsx'
 import {Planner} from './Planner.tsx'
 import {useEffect,useRef,useState,lazy,Suspense} from 'react'
 import {SpotFinder} from './SpotFinder.tsx'
@@ -200,6 +201,7 @@ function App(){
     {panel?translations:<button aria-label={settings} onClick={()=>{edit(spot??example);show('settings')}}><Settings/></button>}
     {panel&&spot&&<button aria-label={tr('Закрыть','Close')} onClick={()=>show('')}><X/></button>}
   </header>
+  <Install ru={ru} panel={panel}/>
   {storageError&&<aside>{tr('Хранилище недоступно. Данные только в памяти.','Storage unavailable. Using memory only.')}</aside>}
   {spot&&<Planner key={coords(spot)} id={coords(spot)} title={title(spot)} data={data} visible={visible} online={state.online} busy={state.busy} error={!!state.error}
     refresh={state.refresh} ru={ru} unit={unit} scale={scale} panel={panel} show={show} go={ts=>{select(ts);show('');expand(false)}}/>}

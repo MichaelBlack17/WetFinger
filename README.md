@@ -5,7 +5,7 @@
   ECMWF IFS · GFS Global · ICON Global<br>RU / EN · м/с, км/ч и узлы · Без регистрации<br><br>
   <a href="https://michaelblack17.github.io/WetFinger/"><strong>Открыть WetFinger ↗</strong></a>
   &nbsp; · &nbsp; <a href="#install">Установка</a> &nbsp; · &nbsp; <a href="#planner">Планирование</a>
-  &nbsp; · &nbsp; <a href="docs/release.md">Версия 1.0.0-rc.8</a>
+  &nbsp; · &nbsp; <a href="docs/release.md">Версия 1.0.0-rc.9</a>
 </p>
 
 <p align="center">
@@ -19,6 +19,12 @@
 ## Как установить WetFinger
 
 **[Открыть WetFinger ↗](https://michaelblack17.github.io/WetFinger/)**
+
+1. Откройте WetFinger в браузере и нажмите **«Установить приложение»** на [плашке под шапкой](docs/webkit/install-banner.png).
+2. Если браузер покажет системное окно, подтвердите установку. Если откроется [инструкция](docs/webkit/install-iphone.png), выполните указанные в ней шаги. На iPhone и iPad потребуется меню «Поделиться» в Safari.
+3. Откройте WetFinger с нового значка.
+
+Крестик скрывает плашку в этом браузере. Чтобы вернуться к установке, откройте прогноз и нажмите **⚙ → «Установить приложение»**. При запуске с иконки в отдельном окне эти кнопки скрыты.
 
 WetFinger — веб-приложение (PWA). Его можно открыть в браузере или установить на устройство. Для всех платформ используется один адрес. Если вы читаете эту страницу в приложении GitHub или мессенджере, скопируйте адрес и вставьте его в браузер из инструкции ниже.
 
@@ -62,7 +68,7 @@ https://michaelblack17.github.io/WetFinger/
 
 **Перед поездкой** откройте нужный спот в установленном приложении при наличии сети. Дождитесь загрузки прогноза. Его сохранённая копия доступна без интернета. Для карты и обновления прогноза потребуется связь.
 
-[Версия 1.0.0-rc.8](docs/release.md) прошла проверки в Edge и WebKit. Установка на физических телефонах пока не подтверждена.
+[Версия 1.0.0-rc.9](docs/release.md) прошла проверки в Edge и WebKit. Установка на физических телефонах пока не подтверждена.
 
 ## Первый прогноз
 
@@ -156,6 +162,8 @@ pnpm exec playwright-core install webkit
 pnpm smoke --webkit
 node tests/picker.mjs
 node tests/picker.mjs --webkit
+node tests/install.mjs
+node tests/install.mjs --webkit
 node tests/update.mjs
 pnpm dev
 ```

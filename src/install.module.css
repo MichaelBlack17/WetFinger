@@ -1,0 +1,18 @@
+.install{margin:9px 0}
+.banner,.guide{color:#f5faff;background:linear-gradient(115deg,#103850,#0c283f);border:1px solid #306077;border-radius:14px;padding:12px}
+.banner{position:relative}
+.banner strong,.banner small{display:block;padding-right:28px}
+.banner small{margin-top:2px}
+.install button.dismiss{position:absolute;top:2px;right:2px;width:40px;height:40px;color:#c4dfef}
+.install button.action,.install button.settings{width:100%;min-height:42px;border-radius:9px;font-weight:650;font-size:15px}
+.install button.action{margin-top:10px;background:#58e1ca;color:#032139}
+.install button.settings{background:#10445a;color:#83f3dd;border:1px solid #337786}
+.guide{width:min(380px,calc(100% - 24px));max-height:90dvh;padding:18px;font:15px/1.45 system-ui,sans-serif}
+.guide::backdrop{background:#010a15cf}
+.install .guide h2{margin:0;font-size:20px}
+.install .guide p,.install .guide a{font-size:14px;margin:12px 0 3px}
+.install .guide a{color:#83f3dd;overflow-wrap:anywhere}
+.guide ol{padding-left:22px;margin-bottom:6px}
+.guide li{margin-top:12px;padding-left:4px}
+.guide li::marker{font-weight:bold;color:#58e1ca}
+.guide svg{width:19px;height:19px;vertical-align:middle;margin-right:5px;color:#83f3dd}

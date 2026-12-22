@@ -50,6 +50,7 @@ if(!live){
 }
 await page.goto(url)
 await page.getByText('Выбрать спот',{exact:true}).waitFor()
+await click('Скрыть предложение установки')
 await page.locator('.pickmap .tiles').click({position:{x:120,y:100}})
 assert.notEqual(await page.locator('input[type=number]').first().inputValue(),'28.476')
 await page.locator('input[type=number]').first().fill('99')
